@@ -7,7 +7,7 @@ import {
   FiAlertTriangle, FiClock, FiSettings, FiChevronRight, FiCalendar, FiAward, FiFileText,
   FiPrinter, FiCreditCard, FiRefreshCw, FiVolume2, FiCpu, FiTrendingUp, FiClipboard, FiVideo,
   FiHeart, FiLink, FiBookOpen, FiCamera, FiShield, FiHash, FiPhone, FiEdit2, FiTarget, FiLogOut,
-  FiInbox, FiSend, FiUploadCloud, FiMessageSquare, FiCoffee, FiStar, FiDollarSign,
+  FiInbox, FiSend, FiUploadCloud, FiMessageSquare, FiCoffee, FiStar, FiDollarSign, FiKey,
 } from 'react-icons/fi';
 import oasisLogo from '../assets/oasis_logo.png';
 import oasisFullLogo from '../assets/oasis_full_logo.png';
@@ -33,6 +33,7 @@ import UpcomingDues from '../components/admin/UpcomingDues';
 import BulkImportModal from '../components/admin/BulkImportModal';
 import FinanceManager from '../components/admin/FinanceManager';
 import CertificateGenerator from '../components/admin/CertificateGenerator';
+import TeacherLoginModal from '../components/admin/TeacherLoginModal';
 import StaffManager from '../components/admin/StaffManager';
 import AtRiskCard from '../components/admin/AtRiskCard';
 import TopbarExtras from '../components/admin/TopbarExtras';
@@ -100,6 +101,7 @@ const AdminDashboard = () => {
   const [studentDetails, setStudentDetails] = useState({ attendance: [], marks: [] });
   const [teacherForm, setTeacherForm] = useState({ name: '', email: '', phone: '', subjects: '', batches: '', classes: '', password: '' });
   const [editingTeacher, setEditingTeacher] = useState(null);
+  const [loginTeacher, setLoginTeacher] = useState(null);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignForm, setAssignForm] = useState({ subjects: '', batches: '', classes: '' });
   const [loading, setLoading] = useState(true);
@@ -1232,6 +1234,9 @@ const AdminDashboard = () => {
                                 >
                                   <FiClock /> History
                                 </button>
+                                <button onClick={() => setLoginTeacher(teacher)} className={iconBtn} title="Reset password / login email" aria-label={`Reset password for ${teacher.name}`}>
+                                  <FiKey />
+                                </button>
                                 <button onClick={() => openAssignModal(teacher)} className={iconBtn} title="Edit assignments" aria-label={`Edit assignments for ${teacher.name}`}>
                                   <FiSettings />
                                 </button>
@@ -1948,6 +1953,8 @@ const AdminDashboard = () => {
           </form>
         </Modal>
       )}
+
+      {loginTeacher && <TeacherLoginModal teacher={loginTeacher} onClose={() => setLoginTeacher(null)} onSaved={fetchUsers} />}
 
       {/* Test results */}
       {showTestResultsModal && selectedTestResults && (
