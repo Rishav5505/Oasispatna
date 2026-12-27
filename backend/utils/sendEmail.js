@@ -1,16 +1,8 @@
 const apiInstance = require('./brevo');
+const { escapeHtml } = require('./html');
 
-/**
- * Send an email using Brevo
- * @param {string} to - Recipient email
- * @param {string} subject - Email subject
- * @param {string} text - Email body text (or simple HTML)
- * @returns {Promise<any>}
- */
-const sendEmail = async (to, subject, text) => {
-  const senderEmail = process.env.SENDER_EMAIL || 'oasispatna5555@gmail.com';
-
-  const htmlContent = `
+// The standard Oasis mail around a plain text message
+const alertHtml = (subject, text) => `
     <!DOCTYPE html>
     <html>
     <head>
@@ -28,18 +20,30 @@ const sendEmail = async (to, subject, text) => {
           <h1 style="margin:0; font-size: 24px;">Oasis</h1>
         </div>
         <div class="content">
-          <h2 style="margin-top:0; color: #1e293b;">${subject}</h2>
+          <h2 style="margin-top:0; color: #1e293b;">${escapeHtml(subject)}</h2>
           <div style="font-size: 16px; color: #475569;">
-            ${text.replace(/\n/g, '<br>')}
+            ${escapeHtml(text).replace(/\n/g, '<br>')}
           </div>
         </div>
         <div class="footer">
-          <p>&copy; 2026 Oasis Jee Classes. All rights reserved.</p>
+          <p>&copy; ${new Date().getFullYear()} Oasis Jee Classes. All rights reserved.</p>
         </div>
       </div>
     </body>
     </html>
   `;
+
+/**
+ * Send an email using Brevo
+ * @param {string} to - Recipient email
+ * @param {string} subject - Email subject
+ * @param {string} text - Email body as plain text
+ * @returns {Promise<any>}
+ */
+const sendEmail = async (to, subject, text) => {
+  const senderEmail = process.env.SENDER_EMAIL || 'oasispatna5555@gmail.com';
+
+  const htmlContent = alertHtml(subject, text);
 
   const sendSmtpEmail = {
     to: [{ email: to }],
@@ -64,3 +68,4 @@ const sendEmail = async (to, subject, text) => {
 };
 
 module.exports = sendEmail;
+module.exports.alertHtml = alertHtml;

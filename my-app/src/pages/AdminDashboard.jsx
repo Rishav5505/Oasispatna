@@ -7,7 +7,7 @@ import {
   FiAlertTriangle, FiClock, FiSettings, FiChevronRight, FiCalendar, FiAward, FiFileText,
   FiPrinter, FiCreditCard, FiRefreshCw, FiVolume2, FiCpu, FiTrendingUp, FiClipboard, FiVideo,
   FiHeart, FiLink, FiBookOpen, FiCamera, FiShield, FiHash, FiPhone, FiEdit2, FiTarget, FiLogOut,
-  FiInbox, FiSend, FiUploadCloud, FiMessageSquare, FiCoffee, FiStar, FiDollarSign, FiKey,
+  FiInbox, FiSend, FiUploadCloud, FiMessageSquare, FiCoffee, FiStar, FiDollarSign, FiKey, FiLifeBuoy,
 } from 'react-icons/fi';
 import oasisLogo from '../assets/oasis_logo.png';
 import oasisFullLogo from '../assets/oasis_full_logo.png';
@@ -43,6 +43,17 @@ import { api } from '../components/admin/adminApi';
 import EventCalendar from '../components/common/EventCalendar';
 import UpcomingEventsCard from '../components/common/UpcomingEventsCard';
 import LeaveRequests from '../components/common/LeaveRequests';
+import HelpDesk from '../components/campus/HelpDesk';
+import { LibraryDesk } from '../components/campus/Library';
+import GatePass from '../components/campus/GatePass';
+import { PtmAdmin } from '../components/campus/Ptm';
+import { FeedbackReport } from '../components/campus/Feedback';
+import Substitutes from '../components/campus/Substitutes';
+import { AdmitCardDesk } from '../components/campus/AdmitCards';
+import { GiveRemarks } from '../components/campus/Remarks';
+import { PollDesk } from '../components/campus/Polls';
+import Records from '../components/campus/Records';
+import useOpenTickets from '../components/campus/useOpenTickets';
 import ChatPanel from '../components/common/ChatPanel';
 import { useChatUnread } from '../components/common/useChatUnread';
 import { useI18n } from '../i18n/useI18n';
@@ -161,6 +172,7 @@ const AdminDashboard = () => {
   const { t } = useI18n();
   const nav = useMemo(() => buildNav(ADMIN_NAV_SPEC, t), [t]);
   const { count: chatUnread } = useChatUnread({ socket });
+  const { count: openTickets, refresh: refreshTickets } = useOpenTickets(user);
 
   // Shell / presentation-only state
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -793,12 +805,13 @@ const AdminDashboard = () => {
   const askConfirm = (opts) => setConfirmState(opts);
   const myPhoto = photoUrl(user?.profilePhoto || profile?.profilePhoto);
   const newLeadCount = Math.max(summary.newLeads || 0, leads.filter(l => (l.status || 'new') === 'new').length);
-  const navBadges = { fees: summary.pendingPayments || 0, leads: newLeadCount, admissions: pendingAdmissions, chat: chatUnread };
+  const navBadges = { fees: summary.pendingPayments || 0, leads: newLeadCount, admissions: pendingAdmissions, chat: chatUnread, helpdesk: openTickets };
   const notifications = [
     { id: 'leads', icon: FiInbox, count: newLeadCount, label: `new demo request${newLeadCount === 1 ? '' : 's'}`, hint: 'Open the leads CRM', tab: 'leads' },
     { id: 'fees', icon: FiCreditCard, count: summary.pendingPayments || 0, label: `payment${summary.pendingPayments === 1 ? '' : 's'} awaiting approval`, hint: 'Review in Fees', tab: 'fees' },
     { id: 'admissions', icon: FiFileText, count: pendingAdmissions, label: t('admin.notif.admissions'), hint: t('admin.notif.admissionsHint'), tab: 'admissions' },
     { id: 'chat', icon: FiMessageSquare, count: chatUnread, label: t('admin.notif.chat'), hint: t('admin.notif.chatHint'), tab: 'chat' },
+    { id: 'helpdesk', icon: FiLifeBuoy, count: openTickets, label: t('campus.nav.helpdesk'), hint: t('campus.desk.subOffice'), tab: 'helpdesk' },
   ];
   const paletteActions = [
     { key: 'add-student', label: 'Add a new student', hint: 'Create login & email credentials', icon: FiUserPlus, run: () => { navigate('students'); setShowAddStudent(true); } },
@@ -1526,6 +1539,17 @@ const AdminDashboard = () => {
                 <LeaveRequests mode="review" role="admin" />
               </>
             )}
+
+            {activeTab === 'helpdesk' && <HelpDesk role="admin" onCountChange={refreshTickets} />}
+            {activeTab === 'ptm' && <PtmAdmin classes={availableClasses} teachers={teacherUsers} />}
+            {activeTab === 'feedback' && <FeedbackReport />}
+            {activeTab === 'library' && <LibraryDesk students={allStudents} />}
+            {activeTab === 'gatepass' && <GatePass students={allStudents} />}
+            {activeTab === 'substitutes' && <Substitutes />}
+            {activeTab === 'admitcards' && <AdmitCardDesk />}
+            {activeTab === 'remarks' && <GiveRemarks />}
+            {activeTab === 'polls' && <PollDesk />}
+            {activeTab === 'records' && <Records />}
 
             {activeTab === 'chat' && (
               <>

@@ -139,7 +139,8 @@ async function notifyStudentsOfTest(req, test) {
         recipient: s.userId,
         title: 'New Online Test Added',
         message: `A new test "${test.title}" for ${subjectName} is now available.`,
-        type: 'academic'
+        type: 'academic',
+        email: { bulk: true }
     })));
 }
 

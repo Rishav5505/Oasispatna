@@ -15,6 +15,7 @@ const { upload, persistAll, fileUrl, removeUpload, MAX_SIZE } = require('../util
 const { rateLimit } = require('../utils/rateLimit');
 const { isObjectId } = require('../utils/access');
 const { notifyMany } = require('../utils/notify');
+const { mailOffice } = require('../utils/mailer');
 const { HttpError, createStudentAccount, createOrLinkParent, normEmail } = require('../utils/studentAccounts');
 
 // Same storage + file filter as utils/upload, but allowing the three document fields
@@ -139,6 +140,8 @@ router.post('/', submitLimiter, uploadDocs, async (req, res) => {
       `on our website using this number and your phone number.\n\nOur team will review your application and contact you soon.\n\nOasis JEE Classes`;
     [email, parentEmail].filter((e, i, arr) => e && arr.indexOf(e) === i).forEach(to =>
       sendEmail(to, `Application Received - ${admission.applicationNo}`, msg).catch(e => console.error('Admission confirmation email failed:', e.message)));
+
+    mailOffice(`New admission application: ${studentName}`, `${studentName} applied online.\n\nApplication: ${admission.applicationNo}\nPhone: ${phone}\nEmail: ${email}\n\nReview it on the Admissions page.`);
 
     // Real-time alert + notification for admins / front office
     try {

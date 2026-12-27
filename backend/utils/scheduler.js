@@ -7,11 +7,12 @@ const FeePlan = require('../models/FeePlan');
 const Student = require('../models/Student');
 const { notifyUser } = require('./notify');
 const { getParentUsers } = require('./access');
-const sendEmail = require('./sendEmail');
+const { remindOverdue, remindBalance } = require('./feeReminders');
 const sendSMS = require('./sendSMS');
 const { istDateString, istDayRange, addDays } = require('./time');
 
 const RUN_HOUR_IST = 9;
+const LAST_HOUR_IST = 16; // overdue mails go out in office hours only, so parents can call back
 const CHECK_EVERY_MS = 30 * 60 * 1000;
 const STALE_RUN_MS = 2 * 60 * 60 * 1000; // a 'running' row older than this is considered crashed
 const MAX_ATTEMPTS = 3;
@@ -102,18 +103,12 @@ async function sendDueReminders(io) {
           const line = `${inst.label} of ₹${formatINR(amount)} for ${student.name} is due ${w.label} (${dateText}).`;
 
           if (student.userId) {
-            await notifyUser(io, student.userId._id, { title: 'Fee Installment Due', message: `Your ${line}`, type: 'fee' });
+            await notifyUser(io, student.userId._id, { title: 'Fee Installment Due', message: `Your ${line}`, type: 'fee', email: true });
           }
           for (const p of parents) {
-            await notifyUser(io, p._id, { title: 'Fee Installment Due', message: line, type: 'fee' });
+            await notifyUser(io, p._id, { title: 'Fee Installment Due', message: `${line} You can pay from the parent portal or at the office.`, type: 'fee', email: true });
           }
 
-          const emails = [...new Set([student.userId && student.userId.email, ...parents.map(p => p.email)].filter(Boolean))];
-          for (const to of emails) {
-            sendEmail(to, 'Fee Installment Reminder - Oasis JEE Classes',
-              `Dear Parent/Student,\n\nThis is a reminder that the ${line}\n\nYou can pay online from the Parent Portal or at the institute office.\n\nThank you,\nOasis JEE Classes`)
-              .catch(e => console.error('[scheduler] reminder email failed:', e.message));
-          }
           const phones = [...new Set(parents.map(p => p.phone).filter(Boolean).concat(parents.length ? [] : [student.userId && student.userId.phone].filter(Boolean)))];
           for (const ph of phones) {
             sendSMS(ph, `Oasis JEE Classes: ${line} Please pay via the Parent Portal.`).catch(() => {});
@@ -138,6 +133,10 @@ async function tick(io) {
     const date = istDateString();
     await runOnce('fee-overdue', date, markOverdue);
     await runOnce('fee-reminders', date, () => sendDueReminders(io));
+    if (istHour() < LAST_HOUR_IST) {
+      await runOnce('fee-overdue-reminders', date, () => remindOverdue(io));
+      await runOnce('fee-balance-reminders', date, () => remindBalance(io));
+    }
   } catch (e) {
     console.error('[scheduler] tick error:', e.message);
   } finally {

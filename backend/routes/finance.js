@@ -16,6 +16,7 @@ const ClassFeeStructure = require('../models/ClassFeeStructure');
 const Class = require('../models/Class');
 const { applyStructureToStudent } = require('../utils/classFees');
 const { uploadSingle, fileUrl, removeUpload } = require('../utils/upload');
+const { notifyUser } = require('../utils/notify');
 const { TZ, istDayRange, istDateString, lastNMonthsIST } = require('../utils/time');
 
 const EXPENSE_CATEGORIES = ['rent', 'utilities', 'marketing', 'supplies', 'salary', 'other'];
@@ -573,6 +574,7 @@ router.post('/salaries/:id/pay', auth, roleAuth('admin'), async (req, res) => {
     rec.mode = String((req.body && req.body.mode) || rec.mode || 'Bank Transfer').slice(0, 50);
     if (req.body && req.body.note !== undefined) rec.note = String(req.body.note).slice(0, 500);
     await rec.save();
+    await notifyUser(req.io, rec.teacherId, { title: 'Salary paid', message: `Your salary for ${rec.month} has been paid (${rec.mode}).`, type: 'fee', email: true });
     res.json(await salaryPopulate(SalaryRecord.findById(rec._id)));
   } catch (err) {
     console.error('Error paying salary:', err);

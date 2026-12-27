@@ -1,4 +1,6 @@
-const apiInstance = require('./brevo');
+const { queueMail } = require('./mailQueue');
+const { escapeHtml } = require('./html');
+const { portalUrl } = require('./portalUrl');
 
 /**
  * Send Absence Alert Email to Student and Parent
@@ -7,7 +9,6 @@ const apiInstance = require('./brevo');
  */
 const sendAbsenceEmail = async (emails, data) => {
     const { studentName, subjectName, date } = data;
-    const senderEmail = process.env.SENDER_EMAIL || 'oasispatna5555@gmail.com';
 
     const headerHtml = `
     <div style="background: linear-gradient(90deg, #f37021 0%, #ff8c42 70% , #000000 70%, #000000 100%); padding: 30px; color: white; border-bottom: 4px solid #000; text-align: left; font-family: 'Arial Black', Gadget, sans-serif;">
@@ -48,7 +49,7 @@ const sendAbsenceEmail = async (emails, data) => {
             ${headerHtml}
             <div class="content">
                 <h2 style="color: #000; font-size: 22px; font-weight: 900; margin-top: 0;">Absence Notification</h2>
-                <p>Scheduled class attendance record for today has been updated.</p>
+                <p>The class attendance record has been updated.</p>
                 
                 <div class="alert-box">
                     <span class="alert-title">Student Marked Absent</span>
@@ -58,11 +59,11 @@ const sendAbsenceEmail = async (emails, data) => {
                 <div class="details">
                     <div class="detail-row">
                         <span class="label">Student:</span>
-                        <span class="value">${studentName}</span>
+                        <span class="value">${escapeHtml(studentName)}</span>
                     </div>
                     <div class="detail-row">
                         <span class="label">Subject:</span>
-                        <span class="value">${subjectName}</span>
+                        <span class="value">${escapeHtml(subjectName)}</span>
                     </div>
                     <div class="detail-row">
                         <span class="label">Date:</span>
@@ -74,9 +75,7 @@ const sendAbsenceEmail = async (emails, data) => {
                     Regular attendance is crucial for JEE/NEET preparation. If this was a mistake or for a valid reason, please contact the institute office immediately.
                 </p>
                 
-                <div style="text-align: center; margin-top: 40px;">
-                    <a href="https://oasisjeeclasses.com" style="background: #000; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">Visit Portal</a>
-                </div>
+                ${portalUrl() ? `<div style="text-align: center; margin-top: 40px;"><a href="${portalUrl()}" style="background: #000; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">Visit Portal</a></div>` : ''}
             </div>
             <div class="footer">
                 <p>OASIS JEE CLASSES | B/61, P.C. Colony, Kankarbagh, Patna</p>
@@ -88,24 +87,8 @@ const sendAbsenceEmail = async (emails, data) => {
     </html>
     `;
 
-    const sendSmtpEmail = {
-        to: emails.map(email => ({ email })),
-        htmlContent: htmlContent,
-        sender: {
-            email: senderEmail,
-            name: "Oasis Attendance System"
-        },
-        subject: `Absence Alert: ${studentName} - ${subjectName}`
-    };
-
-    try {
-        const data = await apiInstance.sendTransacEmail(sendSmtpEmail);
-        console.log(`Absence alert email sent to ${emails.join(', ')}. ID: ${data.messageId}`);
-        return data;
-    } catch (error) {
-        console.error('Error sending absence alert email:', error);
-        // Don't throw, just log. We don't want to break the attendance marking if email fails.
-    }
+    // An absence is only news for a day
+    await queueMail([{ to: emails, subject: `Absence Alert: ${studentName} - ${subjectName}`, html: htmlContent, senderName: 'Oasis Attendance System' }], { hours: 24 });
 };
 
 module.exports = sendAbsenceEmail;

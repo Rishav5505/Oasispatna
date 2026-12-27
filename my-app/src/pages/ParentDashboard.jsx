@@ -32,6 +32,13 @@ import { greeting } from '../components/ui/motionUtils';
 import { useI18n } from '../i18n/useI18n';
 import ChatPanel from '../components/common/ChatPanel';
 import LeaveRequests from '../components/common/LeaveRequests';
+import HelpDesk from '../components/campus/HelpDesk';
+import CampusRecord from '../components/campus/CampusRecord';
+import { ClassChanges } from '../components/campus/Substitutes';
+import { ActivePolls } from '../components/campus/Polls';
+import { MyAdmitCards } from '../components/campus/AdmitCards';
+import { MyRemarks } from '../components/campus/Remarks';
+import { PtmParent } from '../components/campus/Ptm';
 import EventCalendar from '../components/common/EventCalendar';
 import UpcomingEventsCard from '../components/common/UpcomingEventsCard';
 import PushToggle from '../components/common/PushToggle';
@@ -891,6 +898,7 @@ const ParentDashboard = () => {
                                     />
                                 ) : (
                                     <>
+                                        {currentChild && <MyAdmitCards key={currentChild._id} studentId={currentChild._id} />}
                                         <HealthCheckRow
                                             attendancePct={healthAttendance}
                                             testPct={healthTests}
@@ -1337,6 +1345,7 @@ const ParentDashboard = () => {
                         )}
 
                         {/* ================= NOTICES ================= */}
+                        {activeTab === 'Notices' && <ActivePolls />}
                         {activeTab === 'Notices' && (
                             <Panel title={t('parent.heading.noticeBoard')} subtitle="Official announcements and circulars" icon={FaBullhorn}
                                 action={!loadingState.notices && notices.length > 0 && <Chip tone="brand">{notices.length} notice{notices.length > 1 ? 's' : ''}</Chip>}
@@ -1366,6 +1375,7 @@ const ParentDashboard = () => {
                         )}
 
                         {/* ================= TIMETABLE ================= */}
+                        {activeTab === 'Timetable' && selectedChild && <ClassChanges key={`c${selectedChild}`} studentId={selectedChild} />}
                         {activeTab === 'Timetable' && (
                             selectedChild
                                 ? <TimetableTab key={selectedChild} studentId={selectedChild} childName={currentChild?.name} />
@@ -1440,6 +1450,12 @@ const ParentDashboard = () => {
                                 </>
                             ) : noChildState
                         )}
+
+                        {/* ================= CAMPUS ================= */}
+                        {activeTab === 'Ptm' && (currentChild ? <PtmParent key={currentChild._id} studentId={currentChild._id} childName={childFirst} /> : noChildState)}
+                        {activeTab === 'Remarks' && (currentChild ? <MyRemarks key={currentChild._id} studentId={currentChild._id} /> : noChildState)}
+                        {activeTab === 'Campus' && (currentChild ? <CampusRecord key={currentChild._id} studentId={currentChild._id} /> : noChildState)}
+                        {activeTab === 'HelpDesk' && <HelpDesk role="parent" />}
 
                         {/* ================= PROFILE ================= */}
                         {activeTab === 'Profile' && (

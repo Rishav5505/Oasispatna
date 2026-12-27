@@ -31,6 +31,7 @@ if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
     console.warn('RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET missing in environment. Online payments will be disabled.');
 }
 
+const { mailOffice } = require('../utils/mailer');
 const formatINR = (n) => Number(n || 0).toLocaleString('en-IN');
 
 // Staff (front office) may act on any student's fees; everyone else goes through the normal ownership check.
@@ -291,12 +292,14 @@ router.post('/pay', auth, roleAuth('admin', 'staff', 'parent'), async (req, res)
             }).catch(e => console.error('Failed to send fee receipt email:', e.message));
         }
 
+        if (status !== 'Paid') mailOffice(`Check a payment: ${studentProfile.name}`, `₹${formatINR(amt)} was submitted for ${studentProfile.name} (${mode || 'Cash'}${transactionId ? `, transaction ${transactionId}` : ''}).\n\nPlease approve or reject it on the Fees page.`);
         await notifyUser(req.io, studentUserId, {
             title: status === 'Paid' ? 'Fee Payment Received' : 'Payment Submitted',
             message: status === 'Paid'
                 ? `We have received a payment of ₹${formatINR(amt)} for ${type || 'fees'}.${balanceText(summary)}`
                 : `Payment proof of ₹${formatINR(amt)} submitted for verification.`,
-            type: 'fee'
+            type: 'fee',
+            email: status !== 'Paid' // a paid fee already gets the receipt
         });
         for (const p of parents) {
             await notifyUser(req.io, p._id, {
@@ -304,7 +307,8 @@ router.post('/pay', auth, roleAuth('admin', 'staff', 'parent'), async (req, res)
                 message: status === 'Paid'
                     ? `Payment of ₹${formatINR(amt)} received for ${studentProfile.name}.${balanceText(summary)}`
                     : `Payment proof of ₹${formatINR(amt)} submitted for verification for ${studentProfile.name}.`,
-                type: 'fee'
+                type: 'fee',
+                email: status !== 'Paid'
             });
         }
 
@@ -465,13 +469,15 @@ router.post('/:id/reject', auth, roleAuth('admin', 'staff'), async (req, res) =>
             await notifyUser(req.io, studentUserId, {
                 title: 'Payment Rejected',
                 message: `Your payment submission of ₹${formatINR(fee.amount)} could not be verified.${why}`,
-                type: 'fee'
+                type: 'fee',
+                email: true
             });
             for (const p of parents) {
                 await notifyUser(req.io, p._id, {
                     title: 'Payment Rejected',
                     message: `Payment submission of ₹${formatINR(fee.amount)} for ${student.name} could not be verified.${why}`,
-                    type: 'fee'
+                    type: 'fee',
+                    email: true
                 });
             }
         }

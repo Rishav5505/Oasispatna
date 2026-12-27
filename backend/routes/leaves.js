@@ -8,6 +8,7 @@ const User = require('../models/User');
 const { notifyUser, notifyMany } = require('../utils/notify');
 const { getAccessibleStudent, getOwnStudent, isObjectId, sameId } = require('../utils/access');
 const { getTeacherClassIds, getClassTeacherUserIds } = require('../utils/teacherScope');
+const { mailInBackground, officeEmail, emailsOf } = require('../utils/mailer');
 
 // Implemented per FEATURES_CONTRACT.md (A11)
 
@@ -70,6 +71,13 @@ router.post('/', auth, roleAuth('student', 'parent', 'teacher'), async (req, res
       message: `${who} requested ${type} leave (${range}).`,
       type: 'general',
     })));
+
+    // The office gets every request, class teachers get their students' requests
+    mailInBackground([{
+      to: [officeEmail(), ...(student ? await emailsOf(reviewers) : [])],
+      subject: `Leave request: ${who} (${range})`,
+      text: `${who} (${student ? 'student' : 'teacher'}) has asked for leave.\n\nDates: ${range}\nType: ${type}\nReason: ${leave.reason}\n\nPlease approve or reject it under Leave requests.`,
+    }]);
 
     res.status(201).json(leave);
   } catch (err) {
@@ -153,6 +161,12 @@ router.put('/:id/review', auth, roleAuth('teacher', 'admin'), async (req, res) =
     if (student && student.userId && !sameId(student.userId, leave.userId)) {
       await notifyUser(req.io, student.userId, { title, message, type: 'general' });
     }
+
+    mailInBackground([{
+      to: await emailsOf([leave.userId, student?.userId].filter(Boolean)),
+      subject: title,
+      text: student ? `${message}\n\nStudent: ${student.name}` : message,
+    }]);
 
     res.json(await populateLeave(LeaveRequest.findById(leave._id)));
   } catch (err) {

@@ -16,7 +16,7 @@ class HttpError extends Error {
   }
 }
 
-const loginUrl = () => (process.env.FRONTEND_URL || 'http://localhost:5173') + '/login';
+const loginUrl = () => require('./portalUrl').portalUrl('/login') || 'the Oasis website, Login page';
 const normEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : '');
 
 async function hash(pw) {

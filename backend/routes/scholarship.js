@@ -64,7 +64,7 @@ router.post('/start', startLimiter, async (req, res) => {
       const lead = await Lead.create({ name, email, phone, course: studentClass || 'Scholarship test', message: `Started the scholarship test "${test.title}"` });
       attempt.leadId = lead._id;
       await attempt.save();
-      announceLead(req.io, lead);
+      announceLead(req.io, lead, { mail: false }); // hundreds can start a test on one day
     }
 
     const secondsLeft = Math.floor((attempt.startedAt.getTime() + test.duration * 60000 - Date.now()) / 1000);

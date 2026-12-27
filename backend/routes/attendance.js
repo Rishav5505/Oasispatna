@@ -75,13 +75,15 @@ router.post('/bulk', auth, roleAuth('teacher'), async (req, res) => {
     startOfDay.setHours(0, 0, 0, 0);
 
     const promises = students.map(async (s) => {
+      const before = await Attendance.findOne({ studentId: s.studentId, date: startOfDay, subjectId }).select('status');
       const attendance = await Attendance.findOneAndUpdate(
         { studentId: s.studentId, date: startOfDay, subjectId },
         { status: s.status, markedBy: req.user.id },
         { upsert: true, new: true }
       );
 
-      if (s.status === 'absent') {
+      // Saving the same list again must not alert the parents again
+      if (s.status === 'absent' && before?.status !== 'absent') {
         await sendAbsentAlerts(req, s.studentId, subjectId, date, 'Attendance Alert');
       }
       return attendance;
@@ -103,13 +105,14 @@ router.post('/', auth, roleAuth('teacher'), async (req, res) => {
     const startOfDay = new Date(date);
     startOfDay.setHours(0, 0, 0, 0);
 
+    const before = await Attendance.findOne({ studentId, date: startOfDay, subjectId }).select('status');
     const attendance = await Attendance.findOneAndUpdate(
       { studentId, date: startOfDay, subjectId },
       { status, markedBy: req.user.id },
       { upsert: true, new: true }
     );
 
-    if (status === 'absent') {
+    if (status === 'absent' && before?.status !== 'absent') {
       await sendAbsentAlerts(req, studentId, subjectId, date, 'Daily Attendance Alert');
     }
 

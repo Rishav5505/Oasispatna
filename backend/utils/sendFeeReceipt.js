@@ -1,5 +1,6 @@
 const apiInstance = require('./brevo');
 const SibApiV3Sdk = require('sib-api-v3-sdk');
+const { escapeHtml } = require('./html');
 
 const sendFeeReceipt = async (emails, paymentData) => {
     const { studentName, fatherName, amount, transactionId, date, mode, type, remarks, summary } = paymentData;
@@ -100,7 +101,7 @@ const sendFeeReceipt = async (emails, paymentData) => {
                 <div class="details-section">
                     <div class="detail-row">
                         <span class="detail-label">Receipt No</span>
-                        <span class="detail-value">#${transactionId?.toString().substring(0, 12).toUpperCase()}</span>
+                        <span class="detail-value">#${escapeHtml(transactionId?.toString().substring(0, 12).toUpperCase())}</span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Date</span>
@@ -108,21 +109,21 @@ const sendFeeReceipt = async (emails, paymentData) => {
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Student</span>
-                        <span class="detail-value">${studentName}</span>
+                        <span class="detail-value">${escapeHtml(studentName)}</span>
                     </div>
                     ${fatherName ? `
                     <div class="detail-row">
                         <span class="detail-label">Father's Name</span>
-                        <span class="detail-value">${fatherName}</span>
+                        <span class="detail-value">${escapeHtml(fatherName)}</span>
                     </div>
                     ` : ''}
                     <div class="detail-row">
                         <span class="detail-label">Payment Type</span>
-                        <span class="detail-value">${type}</span>
+                        <span class="detail-value">${escapeHtml(type)}</span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Mode</span>
-                        <span class="detail-value">${mode}</span>
+                        <span class="detail-value">${escapeHtml(mode)}</span>
                     </div>
                 </div>
                 
@@ -135,7 +136,7 @@ const sendFeeReceipt = async (emails, paymentData) => {
 
                 ${remarks ? `
                 <div style="margin-top: 20px; font-size: 14px; font-style: italic; color: #666; border-left: 3px solid #f37021; padding-left: 15px;">
-                    Note: ${remarks}
+                    Note: ${escapeHtml(remarks)}
                 </div>
                 ` : ''}
 

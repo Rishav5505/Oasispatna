@@ -3,7 +3,7 @@ import {
     FiGrid, FiVideo, FiPlayCircle, FiClipboard, FiBookOpen, FiCheckSquare, FiBarChart2,
     FiHelpCircle, FiCalendar, FiClock, FiVolume2, FiUser, FiLogOut, FiMenu, FiX, FiSearch,
     FiBell, FiSun, FiMoon, FiChevronsLeft, FiChevronsRight, FiMoreHorizontal, FiCornerDownLeft, FiChevronDown,
-    FiDatabase, FiEdit3, FiLayers, FiAlertTriangle, FiMessageSquare, FiFileText, FiFlag
+    FiDatabase, FiEdit3, FiLayers, FiAlertTriangle, FiMessageSquare, FiFileText, FiFlag, FiUsers, FiStar, FiLifeBuoy, FiThumbsUp
 } from 'react-icons/fi';
 import oasisLogo from '../../assets/oasis_logo.png';
 import oasisFullLogo from '../../assets/oasis_full_logo.png';
@@ -32,9 +32,11 @@ const NAV_GROUPS = [
             { id: 'attendance', icon: FiCheckSquare, k: 'teacher.nav.attendance' },
             { id: 'marks', icon: FiBarChart2, k: 'teacher.nav.marks' },
             { id: 'doubts', icon: FiHelpCircle, k: 'teacher.nav.doubts' },
+            { id: 'remarks', icon: FiThumbsUp, k: 'campus.nav.remarks' },
             { id: 'at-risk', icon: FiAlertTriangle, k: 'teacher.nav.atRisk' },
             { id: 'messages', icon: FiMessageSquare, k: 'teacher.nav.messages' },
             { id: 'leaves', icon: FiFileText, k: 'teacher.nav.leaves' },
+            { id: 'ptm', icon: FiUsers, k: 'campus.nav.ptm' },
         ]
     },
     {
@@ -43,6 +45,8 @@ const NAV_GROUPS = [
             { id: 'calendar', icon: FiFlag, k: 'teacher.nav.calendar' },
             { id: 'my-attendance', icon: FiClock, k: 'teacher.nav.myAttendance' },
             { id: 'notices', icon: FiVolume2, k: 'teacher.nav.notices' },
+            { id: 'my-feedback', icon: FiStar, k: 'campus.nav.myFeedback' },
+            { id: 'helpdesk', icon: FiLifeBuoy, k: 'campus.nav.helpdesk' },
             { id: 'profile', icon: FiUser, k: 'teacher.nav.profile' },
         ]
     },

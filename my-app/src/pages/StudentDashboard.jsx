@@ -22,6 +22,10 @@ import { SelectionModal, NotificationDrawer, NoticeModal, ReportCardModal } from
 import { errorMessage, todayName, findCurrentAndNext, formatTime12 } from '../components/student/helpers';
 import { StatCard, GradientBanner } from '../components/ui/Motion';
 import { greeting } from '../components/ui/motionUtils';
+import { ClassChanges } from '../components/campus/Substitutes';
+import { ActivePolls } from '../components/campus/Polls';
+import { MyAdmitCards } from '../components/campus/AdmitCards';
+import { MyRemarks } from '../components/campus/Remarks';
 import Leaderboard, { XpChip, XpProgressCard } from '../components/student/XpLeaderboard';
 import { useStudentStats } from '../components/student/useStudentStats';
 import UpcomingEventsCard from '../components/common/UpcomingEventsCard';
@@ -33,6 +37,7 @@ const StudentVideo = lazy(() => import('../components/video/StudentVideo'));
 const StudentTest = lazy(() => import('../components/test/StudentTest'));
 const StudentDoubt = lazy(() => import('../components/doubt/StudentDoubt'));
 const AIStudyBuddy = lazy(() => import('../components/ai/AIStudyBuddy'));
+const MyAttendance = lazy(() => import('../components/student/MyAttendance'));
 const QRScanner = lazy(() => import('../components/attendance/QRScanner'));
 const DailyPractice = lazy(() => import('../components/student/DailyPractice'));
 const MistakeNotebook = lazy(() => import('../components/student/MistakeNotebook'));
@@ -44,6 +49,9 @@ const EventCalendar = lazy(() => import('../components/common/EventCalendar'));
 const RankTab = lazy(() => import('../components/student/RankTab'));
 const StudyPlan = lazy(() => import('../components/student/StudyPlan'));
 const LeaveRequests = lazy(() => import('../components/common/LeaveRequests'));
+const HelpDesk = lazy(() => import('../components/campus/HelpDesk'));
+const MyLibrary = lazy(() => import('../components/campus/Library').then(m => ({ default: m.MyLibrary })));
+const GiveFeedback = lazy(() => import('../components/campus/Feedback').then(m => ({ default: m.GiveFeedback })));
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -456,12 +464,8 @@ const StudentDashboard = () => {
 
   const calculateAttendancePercentage = () => {
     if (attendance.length === 0) return 0;
-    // Get unique dates
-    const uniqueDates = [...new Set(attendance.map(a => new Date(a.date).toDateString()))];
-    const presentDates = [...new Set(attendance.filter(a => a.status === 'present').map(a => new Date(a.date).toDateString()))];
-
-    if (uniqueDates.length === 0) return 0;
-    return Math.round((presentDates.length / uniqueDates.length) * 100);
+    // Counted per class, the same way the parent portal does
+    return Math.round((attendance.filter(a => a.status === 'present').length / attendance.length) * 100);
   };
 
   // Filtered Attendance for Overview
@@ -720,6 +724,8 @@ const StudentDashboard = () => {
         </div>
       </GradientBanner>
 
+      <MyAdmitCards />
+
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 ui-stagger">
         <StatCard icon={FiActivity} label="Attendance" value={attendancePct} suffix="%" tone="green" hint={`${attendance.filter(a => a.status === 'present').length} sessions present`} />
@@ -880,14 +886,16 @@ const StudentDashboard = () => {
       </div>
     ),
     timetable: (
+      <><ClassChanges />
       <Timetable
         schedule={schedule}
         loading={scheduleLoading}
         error={scheduleError}
         onRetry={() => fetchSchedule(student._id)}
-      />
+      /></>
     ),
-    notices: <NoticesList notices={notices} onSelect={setSelectedNotice} />,
+    notices: <><ActivePolls /><NoticesList notices={notices} onSelect={setSelectedNotice} /></>,
+    remarks: <MyRemarks />,
     live: <StudentLiveClass studentId={studentId} />,
     videos: <StudentVideo studentId={studentId} />,
     tests: <StudentTest studentId={studentId} onXpChange={bumpXp} />,
@@ -902,9 +910,13 @@ const StudentDashboard = () => {
     bookmarks: <Bookmarks />,
     calendar: <EventCalendar />,
     leaves: <LeaveRequests mode="request" role="student" />,
+    helpdesk: <HelpDesk role="student" />,
+    library: <MyLibrary />,
+    feedback: <GiveFeedback />,
     doubts: <StudentDoubt studentId={studentId} />,
     'ai-buddy': <AIStudyBuddy />,
     attendance: <QRScanner studentId={studentId} />,
+    'my-attendance': <MyAttendance studentId={student?._id} />,
   };
 
   return (

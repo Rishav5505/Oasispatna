@@ -1,7 +1,7 @@
 import {
   FiGrid, FiUsers, FiUserCheck, FiHeart, FiLayers, FiClipboard, FiAward, FiCalendar,
   FiCreditCard, FiVolume2, FiInbox, FiCpu, FiSettings, FiFileText, FiDollarSign,
-  FiStar, FiBriefcase, FiMessageSquare, FiCoffee, FiSun, FiTarget,
+  FiStar, FiBriefcase, FiMessageSquare, FiCoffee, FiSun, FiTarget, FiLifeBuoy, FiBook, FiLogOut, FiRepeat, FiBarChart2, FiDatabase, FiThumbsUp,
 } from 'react-icons/fi';
 
 /*
@@ -12,6 +12,19 @@ import {
  */
 
 const item = (id, label, icon, hint) => ({ id, labelKey: `admin.nav.${id}`, label, icon, hintKey: `admin.navHint.${id}`, hint });
+
+const campus = {
+  helpdesk: { ...item('helpdesk', 'Help Desk', FiLifeBuoy, 'Complaints and questions'), labelKey: 'campus.nav.helpdesk', hintKey: 'campus.desk.subOffice' },
+  ptm: { ...item('ptm', 'Parent-teacher meeting', FiUsers, 'Meeting days and bookings'), labelKey: 'campus.nav.ptm', hintKey: 'campus.ptm.subAdmin' },
+  feedback: { ...item('feedback', 'Teacher Feedback', FiStar, 'Ratings from students'), labelKey: 'campus.nav.feedback', hintKey: 'campus.fb.subAdmin' },
+  library: { ...item('library', 'Library', FiBook, 'Books and issues'), labelKey: 'campus.nav.library', hintKey: 'campus.lib.subDesk' },
+  gatepass: { ...item('gatepass', 'Gate Pass', FiLogOut, 'Early exits'), labelKey: 'campus.nav.gatepass', hintKey: 'campus.gate.sub' },
+  substitutes: { ...item('substitutes', 'Substitute Teachers', FiRepeat, 'Cover for absent teachers'), labelKey: 'campus.nav.substitutes', hintKey: 'campus.sub.sub' },
+  admitcards: { ...item('admitcards', 'Admit Cards & Seating', FiCreditCard, 'Roll numbers, rooms and seats'), labelKey: 'campus.nav.admitcards', hintKey: 'campus.admit.sub' },
+  remarks: { ...item('remarks', 'Stars & Remarks', FiThumbsUp, 'Praise and concerns'), labelKey: 'campus.nav.remarks', hintKey: 'campus.rem.subGive' },
+  polls: { ...item('polls', 'Polls', FiBarChart2, 'Ask one question'), labelKey: 'campus.nav.polls', hintKey: 'campus.poll.sub' },
+  records: { ...item('records', 'Backup & Activity', FiDatabase, 'Downloads and change history'), labelKey: 'campus.nav.records', hintKey: 'campus.rec.sub' },
+};
 
 export const ADMIN_NAV_SPEC = {
   roleKey: 'admin.role.admin',
@@ -34,6 +47,8 @@ export const ADMIN_NAV_SPEC = {
       items: [
         item('academics', 'Classes & Timetable', FiLayers, 'Classes, batches, subjects, timetable'),
         item('tests', 'Tests & Reports', FiClipboard, 'Online tests and submissions'),
+        campus.substitutes,
+        campus.admitcards,
         item('results', 'Result Center', FiAward, 'Publish exam results & report cards'),
         item('schedule', 'Live Schedule', FiSun, 'Live classes and timings'),
         item('calendar', 'Calendar', FiCalendar, 'Holidays, exams, events & PTMs'),
@@ -60,7 +75,8 @@ export const ADMIN_NAV_SPEC = {
         item('leaves', 'Leave Requests', FiCoffee, 'Approve student & teacher leaves'),
       ],
     },
-    { key: 'admin.group.insights', label: 'Insights', items: [item('insights', 'AI Insights', FiCpu, 'Toppers, at-risk, subject metrics')] },
+    { key: 'campus.group', label: 'Campus', items: [campus.helpdesk, campus.ptm, campus.feedback, campus.remarks, campus.polls, campus.library, campus.gatepass] },
+    { key: 'admin.group.insights', label: 'Insights', items: [item('insights', 'AI Insights', FiCpu, 'Toppers, at-risk, subject metrics'), campus.records] },
   ],
   profile: item('profile', 'Profile Settings', FiSettings, 'Your profile & photo'),
   mobilePrimary: ['overview', 'students', 'fees', 'admissions'],
@@ -81,6 +97,7 @@ export const STAFF_NAV_SPEC = {
         item('students', 'Students', FiUsers, 'Student directory (read-only)'),
       ],
     },
+    { key: 'campus.group', label: 'Campus', items: [campus.helpdesk, campus.gatepass, campus.library] },
     { key: 'admin.group.finance', label: 'Finance', items: [item('fees', 'Fees', FiCreditCard, 'Record payments, approvals, dues, invoices')] },
     {
       key: 'admin.group.engagement',

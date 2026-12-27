@@ -36,4 +36,16 @@ function lastNMonthsIST(n = 6, now = new Date()) {
   return out;
 }
 
-module.exports = { TZ, istDateString, addDays, istDayRange, lastNMonthsIST };
+// 'HH:mm' or the older 'hh:mm AM/PM' -> minutes since midnight (null if it is neither)
+function toMinutes(t) {
+  const m = String(t || '').trim().match(/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  if (m[3]) h = (h % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0);
+  return h * 60 + Number(m[2]);
+}
+
+// 'Monday'… for a 'YYYY-MM-DD' string
+const dayName = (dateStr) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${dateStr}T00:00:00Z`).getUTCDay()];
+
+module.exports = { TZ, istDateString, addDays, istDayRange, lastNMonthsIST, toMinutes, dayName };

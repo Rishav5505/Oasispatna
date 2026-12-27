@@ -192,7 +192,8 @@ router.patch('/:id/status', auth, roleAuth('teacher', 'admin'), async (req, res)
                 message: status === 'live'
                     ? `"${liveClass.title}" is live now. Join from your dashboard.`
                     : `"${liveClass.title}" scheduled at ${fmtIST(liveClass.dateTime)} has been cancelled.`,
-                type: 'academic'
+                type: 'academic',
+                email: status === 'cancelled' && { hours: 24 }
             })));
         }
 

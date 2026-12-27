@@ -5,6 +5,7 @@ import student from './dict/student.en';
 import teacher from './dict/teacher.en';
 import parent from './dict/parent.en';
 import admin from './dict/admin.en';
+import campus from './dict/campus.en';
 
-const en = { ...common, ...student, ...teacher, ...parent, ...admin };
+const en = { ...common, ...student, ...teacher, ...parent, ...admin, ...campus };
 export default en;

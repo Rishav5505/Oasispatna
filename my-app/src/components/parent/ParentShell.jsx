@@ -2,7 +2,7 @@ import React from 'react';
 import {
     FiGrid, FiCalendar, FiMonitor, FiCreditCard, FiCheckSquare, FiAward, FiBookOpen,
     FiBell, FiUser, FiLogOut, FiX, FiChevronsLeft, FiChevronsRight, FiMoreHorizontal,
-    FiEdit3, FiTrendingUp, FiMessageSquare, FiSend, FiClock
+    FiEdit3, FiTrendingUp, FiMessageSquare, FiSend, FiClock, FiUsers, FiLifeBuoy, FiShield, FiStar
 } from 'react-icons/fi';
 import oasisFullLogo from '../../assets/oasis_full_logo.png';
 import oasisLogo from '../../assets/oasis_logo.png';
@@ -20,6 +20,7 @@ const NAV_GROUPS = [
             { id: 'Tests', icon: FiMonitor, labelKey: 'parent.nav.tests', shortKey: 'parent.nav.testsShort' },
             { id: 'Performance', icon: FiAward, labelKey: 'parent.nav.reportCards' },
             { id: 'Homework', icon: FiEdit3, labelKey: 'parent.nav.homework' },
+            { id: 'Remarks', icon: FiStar, labelKey: 'campus.nav.remarks', shortKey: 'campus.nav.remarksShort' },
             { id: 'Insights', icon: FiTrendingUp, labelKey: 'parent.nav.insights', shortKey: 'parent.nav.insightsShort' },
             { id: 'Timetable', icon: FiClock, labelKey: 'parent.nav.timetable' },
             { id: 'Materials', icon: FiBookOpen, labelKey: 'parent.nav.materials' },
@@ -38,6 +39,9 @@ const NAV_GROUPS = [
         items: [
             { id: 'Chat', icon: FiMessageSquare, labelKey: 'parent.nav.chat', shortKey: 'parent.nav.chatShort' },
             { id: 'Leaves', icon: FiSend, labelKey: 'parent.nav.leaves' },
+            { id: 'Ptm', icon: FiUsers, labelKey: 'campus.nav.ptm', shortKey: 'campus.nav.ptmShort' },
+            { id: 'Campus', icon: FiShield, labelKey: 'campus.nav.campus', shortKey: 'campus.nav.campusShort' },
+            { id: 'HelpDesk', icon: FiLifeBuoy, labelKey: 'campus.nav.helpdesk' },
         ],
     },
     { labelKey: 'parent.nav.group.account', items: [{ id: 'Profile', icon: FiUser, labelKey: 'parent.nav.profile' }] },

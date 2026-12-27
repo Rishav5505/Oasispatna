@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import io from 'socket.io-client';
-import { FiInbox, FiFileText, FiCreditCard, FiMessageSquare, FiCalendar, FiLogOut, FiShield } from 'react-icons/fi';
+import { FiInbox, FiFileText, FiCreditCard, FiMessageSquare, FiCalendar, FiLogOut, FiShield, FiLifeBuoy } from 'react-icons/fi';
 import { AuthContext } from '../contexts/AuthContext';
 import config from '../config';
 import { toast } from '../utils/notify';
@@ -23,6 +23,10 @@ import EventCalendar from '../components/common/EventCalendar';
 import ChatPanel from '../components/common/ChatPanel';
 import { useChatUnread } from '../components/common/useChatUnread';
 import { resolveUrl } from '../components/common/api';
+import HelpDesk from '../components/campus/HelpDesk';
+import { LibraryDesk } from '../components/campus/Library';
+import GatePass from '../components/campus/GatePass';
+import useOpenTickets from '../components/campus/useOpenTickets';
 import { useI18n } from '../i18n/useI18n';
 
 /** Front-desk / receptionist dashboard (role 'staff'). Reuses the admin shell and admin components. */
@@ -46,6 +50,7 @@ const StaffDashboard = () => {
   const [socket, setSocket] = useState(null);
   const mainRef = useRef(null);
   const { count: chatUnread } = useChatUnread({ socket });
+  const { count: openTickets, refresh: refreshTickets } = useOpenTickets(user);
 
   const navigate = useCallback((tab) => {
     setActiveTab(tab);
@@ -124,12 +129,13 @@ const StaffDashboard = () => {
   }
 
   const newLeads = leads.filter(l => (l.status || 'new') === 'new').length;
-  const badges = { leads: newLeads, admissions: pendingAdmissions, fees: pendingPayments, chat: chatUnread };
+  const badges = { leads: newLeads, admissions: pendingAdmissions, fees: pendingPayments, chat: chatUnread, helpdesk: openTickets };
   const notifications = [
     { id: 'leads', icon: FiInbox, count: newLeads, label: t('staff.notif.leads'), hint: t('staff.notif.leadsHint'), tab: 'leads' },
     { id: 'admissions', icon: FiFileText, count: pendingAdmissions, label: t('admin.notif.admissions'), hint: t('admin.notif.admissionsHint'), tab: 'admissions' },
     { id: 'fees', icon: FiCreditCard, count: pendingPayments, label: t('staff.notif.payments'), hint: t('staff.notif.paymentsHint'), tab: 'fees' },
     { id: 'chat', icon: FiMessageSquare, count: chatUnread, label: t('admin.notif.chat'), hint: t('admin.notif.chatHint'), tab: 'chat' },
+    { id: 'helpdesk', icon: FiLifeBuoy, count: openTickets, label: t('campus.nav.helpdesk'), hint: t('campus.desk.subOffice'), tab: 'helpdesk' },
   ];
   const paletteActions = [
     { key: 'record', label: t('staff.palette.record'), hint: t('staff.palette.recordHint'), icon: FiCreditCard, run: () => navigate('fees') },
@@ -168,6 +174,9 @@ const StaffDashboard = () => {
             {activeTab === 'students' && (
               <StaffStudents students={students} loading={studentsLoading} onRefresh={fetchStudents} onOpenFees={openFeeStudent} />
             )}
+            {activeTab === 'helpdesk' && <HelpDesk role="staff" onCountChange={refreshTickets} />}
+            {activeTab === 'library' && <LibraryDesk students={students} />}
+            {activeTab === 'gatepass' && <GatePass students={students} />}
             {activeTab === 'calendar' && (
               <>
                 <PageHeader icon={FiCalendar} eyebrow={t('admin.group.engagement')} title={t('admin.heading.calendar')} subtitle={t('staff.calendar.subtitle')} />

@@ -469,7 +469,7 @@ router.post('/staff', auth, roleAuth('admin'), async (req, res) => {
       mustChangePassword: !password,
     });
 
-    const loginUrl = (process.env.FRONTEND_URL || 'http://localhost:5173') + '/login';
+    const loginUrl = require('../utils/portalUrl').portalUrl('/login') || 'the Oasis website, Login page';
     sendEmail(email, 'Your Oasis Staff Account',
       `Dear ${name},\n\nA staff account has been created for you at Oasis JEE Classes.\nLogin: ${loginUrl}\nEmail: ${email}\nPassword: ${tempPassword}` +
       (password ? '' : '\n\nYou will be asked to change your password on first login.'))

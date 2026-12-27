@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
     FiHome, FiCalendar, FiVideo, FiPlayCircle, FiClipboard, FiHelpCircle, FiCpu, FiBell, FiSearch,
     FiLogOut, FiMenu, FiX, FiMoreHorizontal, FiSun, FiMoon, FiChevronsLeft, FiChevronsRight, FiCornerDownLeft,
-    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend, FiTrendingUp, FiCheckSquare, FiBarChart2,
+    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend, FiTrendingUp, FiCheckSquare, FiBarChart2, FiLifeBuoy, FiBook, FiStar, FiThumbsUp, FiCheckCircle,
 } from 'react-icons/fi';
 import { useI18n } from '../../i18n/useI18n';
 import LanguageToggle from '../common/LanguageToggle';
@@ -16,7 +16,9 @@ import oasisLogo from '../../assets/oasis_logo.png';
 const NAV_GROUPS = [
     { label: 'Home', key: 'student.group.home', items: [
         { id: 'overview', name: 'Dashboard', key: 'student.nav.dashboard', short: 'Home', shortKey: 'student.short.home', icon: FiHome },
+        { id: 'my-attendance', name: 'Attendance', key: 'student.nav.myAttendance', short: 'Attendance', shortKey: 'student.nav.myAttendance', icon: FiCheckCircle },
         { id: 'results', name: 'Results', key: 'student.nav.results', short: 'Results', shortKey: 'student.nav.results', icon: FiBarChart2 },
+        { id: 'remarks', name: 'Stars & remarks', key: 'campus.nav.remarks', short: 'Stars', shortKey: 'campus.nav.remarksShort', icon: FiThumbsUp },
         { id: 'timetable', name: 'Timetable', key: 'student.nav.timetable', short: 'Timetable', shortKey: 'student.nav.timetable', icon: FiCalendar },
         { id: 'calendar', name: 'Calendar', key: 'nav.calendar', short: 'Calendar', shortKey: 'nav.calendar', icon: FiGrid },
     ] },
@@ -39,11 +41,14 @@ const NAV_GROUPS = [
     { label: 'Help', key: 'student.group.help', items: [
         { id: 'doubts', name: 'Ask Doubts', key: 'student.nav.askDoubts', short: 'Doubts', shortKey: 'student.nav.doubts', icon: FiHelpCircle },
         { id: 'ai-buddy', name: 'AI Buddy', key: 'student.nav.aiBuddy', short: 'AI Buddy', shortKey: 'student.nav.aiBuddy', icon: FiCpu },
+        { id: 'helpdesk', name: 'Help desk', key: 'campus.nav.helpdesk', short: 'Help', icon: FiLifeBuoy },
     ] },
     { label: 'Campus', key: 'student.group.campus', items: [
         { id: 'attendance', name: 'Mark Presence', key: 'student.nav.markPresence', short: 'Scan', shortKey: 'student.short.scan', icon: FaQrcode },
         { id: 'notices', name: 'Notices', key: 'student.nav.notices', short: 'Notices', shortKey: 'student.nav.notices', icon: HiOutlineSpeakerphone },
         { id: 'leaves', name: 'Leave Requests', key: 'nav.leaves', short: 'Leave', shortKey: 'student.short.leave', icon: FiSend },
+        { id: 'library', name: 'Library', key: 'campus.nav.library', short: 'Library', shortKey: 'campus.nav.library', icon: FiBook },
+        { id: 'feedback', name: 'Teacher feedback', key: 'campus.nav.feedback', short: 'Feedback', icon: FiStar },
     ] },
 ];
 

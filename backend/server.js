@@ -157,6 +157,7 @@ io.on('connection', (socket) => {
 });
 
 // Routes
+app.use('/api', require('./middleware/activityLog'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/attendance', require('./routes/attendance'));
@@ -191,6 +192,16 @@ app.use('/api/chat', require('./routes/chat'));
 app.use('/api/push', require('./routes/push'));
 app.use('/api/scholarship', require('./routes/scholarship'));
 app.use('/api/study-plan', require('./routes/studyPlan'));
+app.use('/api/helpdesk', require('./routes/helpdesk'));
+app.use('/api/ptm', require('./routes/ptm'));
+app.use('/api/feedback', require('./routes/feedback'));
+app.use('/api/library', require('./routes/library'));
+app.use('/api/gate-pass', require('./routes/gatePass'));
+app.use('/api/substitutions', require('./routes/substitutions'));
+app.use('/api/admit-cards', require('./routes/admitCards'));
+app.use('/api/remarks', require('./routes/remarks'));
+app.use('/api/polls', require('./routes/polls'));
+app.use('/api/records', require('./routes/records'));
 
 // Fallback error handler (e.g. malformed JSON bodies)
 app.use((err, req, res, next) => {
@@ -205,6 +216,7 @@ server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
 // Daily background jobs (fee installment overdue marking + reminders). DISABLE_SCHEDULER=true turns it off.
 try {
+  require('./utils/mailQueue').startMailQueue();
   require('./utils/scheduler').startScheduler({ io });
 } catch (err) {
   console.error('Failed to start scheduler:', err.message);

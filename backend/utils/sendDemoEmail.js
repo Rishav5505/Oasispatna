@@ -1,4 +1,6 @@
 const apiInstance = require('./brevo');
+const { portalUrl } = require('./portalUrl');
+const { escapeHtml } = require('./html');
 
 /**
  * Send Demo Booking Confirmation Email via Brevo
@@ -79,18 +81,18 @@ const sendDemoEmail = async (email, name, course) => {
                 <div class="content">
                     <h2 class="content-title">Demo Class Confirmed!</h2>
                     <p class="content-text">
-                        Hello <strong>${name}</strong>,<br><br>
+                        Hello <strong>${escapeHtml(name)}</strong>,<br><br>
                         Exciting news! Your request for a free demo class at <strong>Oasis JEE Classes</strong> has been received. You've taken the first step towards a successful career in JEE/NEET.
                     </p>
                     
                     <div class="info-card">
                         <div class="info-item">
                             <span class="info-label">Candidate Name</span>
-                            <div class="info-value">${name}</div>
+                            <div class="info-value">${escapeHtml(name)}</div>
                         </div>
                         <div class="info-item">
                             <span class="info-label">Selected Course</span>
-                            <div class="info-value">${course}</div>
+                            <div class="info-value">${escapeHtml(course)}</div>
                         </div>
                     </div>
                     
@@ -99,7 +101,7 @@ const sendDemoEmail = async (email, name, course) => {
                     </p>
                     
                     <div style="text-align: center; margin: 40px 0;">
-                        <a href="https://oasisjeeclasses.com" class="cta-button">Explore Courses</a>
+                        ${portalUrl('/') ? `<a href="${portalUrl('/')}" class="cta-button">Explore Courses</a>` : ''}
                     </div>
                 </div>
                 <div class="footer">

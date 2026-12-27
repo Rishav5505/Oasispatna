@@ -8,6 +8,7 @@ const Attendance = require('../models/Attendance');
 const Class = require('../models/Class');
 const { getAccessibleStudent, getParentUsers, isObjectId } = require('../utils/access');
 const sendSMS = require('../utils/sendSMS');
+const { istDateString } = require('../utils/time');
 const { summarizeMarks } = require('../utils/resultSummary');
 
 const router = express.Router();
@@ -363,9 +364,7 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
     }
 
     // Send Email Notifications using Brevo (proven method)
-    const apiInstance = require('../utils/brevo');
-    const SibApiV3Sdk = require('sib-api-v3-sdk');
-    const senderEmail = process.env.SENDER_EMAIL || 'oasispatna5555@gmail.com';
+    const mails = [];
 
     const headerHtml = `
     <div style="background: linear-gradient(90deg, #f37021 0%, #ff8c42 70%, #000000 70%, #000000 100%); padding: 30px; color: white; border-bottom: 4px solid #000; text-align: left; font-family: 'Arial Black', Gadget, sans-serif;">
@@ -381,6 +380,10 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
         <div style="clear: both;"></div>
     </div>
     `;
+
+    const { portalUrl } = require('../utils/portalUrl');
+    const { escapeHtml } = require('../utils/html');
+    const session = require('../utils/mailAttachments').sessionText();
 
     // Process emails for students and parents
     for (const student of students) {
@@ -427,24 +430,24 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
                     <h1 style="color: #000; font-size: 22px; font-weight: 900; margin: 0 0 5px 0; text-transform: uppercase;">Academic Report Card</h1>
                     <p style="color: #666; font-size: 14px; margin: 0 0 30px 0;">Official announcement of examination results</p>
                     
-                    <p>Dear <strong>${studentName}</strong> and Parents,</p>
+                    <p>Dear <strong>${escapeHtml(studentName)}</strong> and Parents,</p>
                     
                     <p style="line-height: 1.6;">We are pleased to inform you that the final cumulative academic results for <strong>${classRecord.name}</strong> have been officially published.</p>
                     
                     <div class="amount-card">
-                        <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; opacity: 0.9;">SESSION 2024-25</div>
+                        <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; opacity: 0.9;">SESSION ${session}</div>
                         <div style="font-size: 24px; font-weight: 800; margin: 0;">FINAL REPORT CARD</div>
                     </div>
 
-                    <p>The detailed report card includes:</p>
+                    <p>The report card is attached as a PDF. It has:</p>
                     <ul style="color: #555; line-height: 1.6;">
-                        <li>Subject-wise marks and grades</li>
-                        <li>Overall percentage and class rank</li>
+                        <li>Subject-wise marks</li>
+                        <li>Overall percentage</li>
                         <li>Attendance and conduct analysis</li>
                     </ul>
 
                     <div style="text-align: center;">
-                        <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard" class="btn">VIEW REPORT CARD NOW</a>
+                        ${portalUrl() ? `<a href="${portalUrl()}" class="btn">VIEW REPORT CARD NOW</a>` : 'Log in to the Oasis website to see the report card.'}
                     </div>
                 </div>
 
@@ -457,21 +460,11 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
         </html>
         `;
 
-        let sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail();
-        sendSmtpEmail.subject = `🏆 Results Published: ${classRecord.name} - Oasis Classes`;
-        sendSmtpEmail.htmlContent = emailHtml;
-        sendSmtpEmail.sender = { "name": "Oasis Classes", "email": senderEmail };
-        sendSmtpEmail.to = recipientEmails.map(email => ({ "email": email }));
-
-        try {
-          await apiInstance.sendTransacEmail(sendSmtpEmail);
-          console.log(`Result email sent to: ${recipientEmails.join(', ')}`);
-        } catch (emailErr) {
-          console.error(`Failed to send result email to ${recipientEmails}:`, emailErr);
-        }
+        mails.push({ to: recipientEmails, subject: `🏆 Results Published: ${classRecord.name} - Oasis Classes`, html: emailHtml, senderName: 'Oasis Classes', attach: { kind: 'overall', id: classRecord._id, studentId: student._id } });
       }
     }
 
+    await require('../utils/mailQueue').queueMail(mails, { bulk: true });
     res.json({ message: 'Overall results published, notifications and emails sent!', classRecord });
   } catch (err) {
     console.error('Publish-overall error:', err);
@@ -486,6 +479,7 @@ router.post('/unpublish-overall/:classId', auth, roleAuth('admin'), async (req, 
     if (!classRecord) return res.status(404).json({ message: 'Class not found' });
     classRecord.overallResultsPublished = false;
     await classRecord.save();
+    await require('../utils/mailQueue').dropWaiting('overall', classRecord._id);
     res.json({ message: 'Overall results unpublished!', classRecord });
   } catch (err) {
     res.status(500).json({ message: 'Server error unpublishing overall results' });

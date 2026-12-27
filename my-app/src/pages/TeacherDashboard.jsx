@@ -13,6 +13,8 @@ import AttendancePanel from '../components/teacher/AttendancePanel';
 import MarksPanel from '../components/teacher/MarksPanel';
 import { MyAttendanceTab, NoticesTab, NoticeModal, ProfileTab } from '../components/teacher/TeacherSelfTabs';
 import { CalendarTab, LeavesTab, MessagesTab, PreferencesCard } from '../components/teacher/TeacherExtraTabs';
+import { ClassChanges } from '../components/campus/Substitutes';
+import { ActivePolls } from '../components/campus/Polls';
 import { useChatUnread } from '../components/common/useChatUnread';
 import { Spinner } from '../components/teacher/TeacherUI';
 
@@ -24,6 +26,10 @@ const DoubtBoard = lazy(() => import('../components/doubt/DoubtBoard'));
 const QuestionBank = lazy(() => import('../components/teacher/QuestionBank'));
 const Homework = lazy(() => import('../components/teacher/Homework'));
 const Syllabus = lazy(() => import('../components/teacher/Syllabus'));
+const HelpDesk = lazy(() => import('../components/campus/HelpDesk'));
+const GiveRemarks = lazy(() => import('../components/campus/Remarks').then(m => ({ default: m.GiveRemarks })));
+const PtmTeacher = lazy(() => import('../components/campus/Ptm').then(m => ({ default: m.PtmTeacher })));
+const MyFeedback = lazy(() => import('../components/campus/Feedback').then(m => ({ default: m.MyFeedback })));
 const AtRiskTab = lazy(() => import('../components/teacher/AtRisk').then(m => ({ default: m.AtRiskTab })));
 
 const TeacherDashboard = () => {
@@ -438,7 +444,7 @@ const TeacherDashboard = () => {
           />
         )}
 
-        {activeTab === 'timetable' && <TeacherTimetable />}
+        {activeTab === 'timetable' && <><ClassChanges /><TeacherTimetable /></>}
 
         {activeTab === 'attendance' && (
           <AttendancePanel
@@ -513,6 +519,10 @@ const TeacherDashboard = () => {
         )}
         {activeTab === 'messages' && <MessagesTab socket={socket} initialUserId={chatTarget} />}
         {activeTab === 'leaves' && <LeavesTab />}
+        {activeTab === 'ptm' && <PtmTeacher />}
+        {activeTab === 'remarks' && <GiveRemarks />}
+        {activeTab === 'my-feedback' && <MyFeedback />}
+        {activeTab === 'helpdesk' && <HelpDesk role="teacher" />}
         {activeTab === 'calendar' && <CalendarTab teacherData={teacherData} />}
         {activeTab === 'doubts' && <DoubtBoard teacherData={teacherData} />}
 
@@ -527,7 +537,7 @@ const TeacherDashboard = () => {
           />
         )}
 
-        {activeTab === 'notices' && <NoticesTab notices={notices} onOpen={setSelectedNotice} />}
+        {activeTab === 'notices' && <><ActivePolls /><NoticesTab notices={notices} onOpen={setSelectedNotice} /></>}
 
         {activeTab === 'profile' && (
           <ProfileTab
