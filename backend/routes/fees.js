@@ -113,6 +113,7 @@ async function recordRazorpayPayment(io, { student, paymentId, amount, submitted
         if (emails.length > 0) {
             sendFeeReceipt(emails, {
                 summary,
+                fee,
                 studentName: student.name,
                 fatherName: student.fatherName,
                 amount,
@@ -281,6 +282,7 @@ router.post('/pay', auth, roleAuth('admin', 'staff', 'parent'), async (req, res)
         if (status === 'Paid' && emails.length > 0) {
             sendFeeReceipt(emails, {
                 summary,
+                fee,
                 studentName: studentProfile.name,
                 fatherName: studentProfile.fatherName,
                 amount: amt,
@@ -416,6 +418,7 @@ router.post('/:id/approve', auth, roleAuth('admin', 'staff'), async (req, res) =
             if (emails.length > 0) {
                 sendFeeReceipt(emails, {
                     summary,
+                    fee,
                     studentName: student.name,
                     fatherName: student.fatherName,
                     amount: fee.amount,

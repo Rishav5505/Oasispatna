@@ -1,9 +1,30 @@
 const apiInstance = require('./brevo');
 const SibApiV3Sdk = require('sib-api-v3-sdk');
 const { escapeHtml } = require('./html');
+const Student = require('../models/Student');
+require('../models/Class');
+require('../models/Batch');
+const { invoicePdf } = require('./pdf');
+const { invoiceData } = require('./invoice');
 
+// The invoice and its PDF, or null: the email must still go out when the PDF cannot be made
+async function makeInvoice(fee, summary) {
+    try {
+        const student = await Student.findById(fee.studentId).populate('classId batchId', 'name').populate('userId', 'email phone');
+        const invoice = await invoiceData(fee, student);
+        const pdf = await invoicePdf({ invoice, summary });
+        return { number: invoice.invoiceNo, file: { name: `${invoice.invoiceNo}.pdf`, content: pdf.toString('base64') } };
+    } catch (e) {
+        console.error('Invoice PDF failed:', e.message);
+        return null;
+    }
+}
+
+/** paymentData.fee is the saved, paid Fee */
 const sendFeeReceipt = async (emails, paymentData) => {
     const { studentName, fatherName, amount, transactionId, date, mode, type, remarks, summary } = paymentData;
+    const invoice = await makeInvoice(paymentData.fee, summary);
+    const receiptNo = invoice?.number || String(transactionId || '').substring(0, 12).toUpperCase();
     const inr = (n) => Number(n || 0).toLocaleString('en-IN');
     const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
@@ -96,16 +117,16 @@ const sendFeeReceipt = async (emails, paymentData) => {
                 </div>
                 
                 <h1 style="color: #000; font-size: 22px; font-weight: 900; margin: 0 0 5px 0; text-transform: uppercase;">Payment Receipt</h1>
-                <p style="color: #666; font-size: 14px; margin: 0 0 30px 0;">Official confirmation of fee receipt</p>
+                <p style="color: #666; font-size: 14px; margin: 0 0 30px 0;">Official confirmation of fee receipt${invoice ? '. The invoice is attached as a PDF.' : ''}</p>
                 
                 <div class="details-section">
                     <div class="detail-row">
-                        <span class="detail-label">Receipt No</span>
-                        <span class="detail-value">#${escapeHtml(transactionId?.toString().substring(0, 12).toUpperCase())}</span>
+                        <span class="detail-label">${invoice ? 'Invoice No' : 'Receipt No'}</span>
+                        <span class="detail-value">#${escapeHtml(receiptNo)}</span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Date</span>
-                        <span class="detail-value">${new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+                        <span class="detail-value">${new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })}</span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Student</span>
@@ -160,6 +181,7 @@ const sendFeeReceipt = async (emails, paymentData) => {
         : '';
     sendSmtpEmail.subject = `Payment received: ₹${inr(amount)}${balanceNote} - Oasis Classes`;
     sendSmtpEmail.htmlContent = receiptHtml;
+    if (invoice) sendSmtpEmail.attachment = [invoice.file];
 
     sendSmtpEmail.sender = { "name": "Oasis Classes", "email": senderEmail };
     sendSmtpEmail.to = emails.map(email => ({ "email": email }));

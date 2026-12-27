@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const FeePlan = require('../models/FeePlan');
+const { invoiceData } = require('../utils/invoice');
 const Fee = require('../models/Fee');
 const Student = require('../models/Student');
 const Teacher = require('../models/Teacher');
@@ -25,11 +26,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const num = (v, def = 0) => (v === undefined || v === null || v === '' ? def : Number(v));
 
-const institute = () => ({
-  name: process.env.INSTITUTE_NAME || 'Oasis JEE Classes',
-  address: process.env.INSTITUTE_ADDRESS || 'Union Bank Building, Danapur, Patna - 801503',
-  gstin: process.env.INSTITUTE_GSTIN || '',
-});
 
 // Student lookup for admin/staff (any student) or student/parent (own only). Teachers are not allowed.
 async function loadStudent(req, res, id) {
@@ -399,36 +395,7 @@ router.get('/invoice/:feeId', auth, roleAuth('admin', 'staff', 'student', 'paren
     }
     if (fee.status !== 'Paid') return res.status(400).json({ message: 'Invoice is available only for paid fees' });
 
-    const plan = await FeePlan.findOne({ studentId: student._id }).select('gstPercent installments');
-    const gstPercent = plan ? Number(plan.gstPercent) || 0 : 0;
-    const total = round2(fee.amount);
-    const subtotal = round2(total / (1 + gstPercent / 100));
-    const gstAmount = round2(total - subtotal);
-    const date = fee.reviewedAt || fee.date || fee.createdAt;
-    const covered = plan ? plan.installments.filter(i => String(i.paidFeeId) === String(fee._id)).map(i => i.label) : [];
-    const desc = [fee.type || 'Tuition Fee', covered.length ? `(${covered.join(', ')})` : '', fee.remarks ? `- ${fee.remarks}` : '']
-      .filter(Boolean).join(' ').slice(0, 300);
-
-    res.json({
-      invoiceNo: `INV-${istDateString(new Date(date)).slice(0, 7).replace('-', '')}-${String(fee._id).slice(-6).toUpperCase()}`,
-      date,
-      student: {
-        _id: student._id,
-        name: student.name,
-        fatherName: student.fatherName || '',
-        className: student.classId ? student.classId.name : '',
-        batchName: student.batchId ? student.batchId.name : '',
-        email: student.userId ? student.userId.email : '',
-        phone: student.userId ? student.userId.phone : '',
-      },
-      items: [{ description: desc, amount: subtotal }],
-      subtotal,
-      gstPercent,
-      gstAmount,
-      total,
-      payment: { mode: fee.mode, transactionId: fee.transactionId || String(fee._id), feeId: fee._id },
-      institute: institute(),
-    });
+    res.json(await invoiceData(fee, student));
   } catch (err) {
     console.error('Error building invoice:', err);
     res.status(500).json({ message: 'Server error' });

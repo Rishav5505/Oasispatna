@@ -27,12 +27,12 @@ function build(title, draw) {
   });
 }
 
-function header(doc, title, subtitle) {
+function header(doc, title, subtitle, { name = 'Oasis JEE Classes', address = 'P.C. Colony, Kankarbagh, Patna' } = {}) {
   doc.rect(0, 0, 595, 96).fill(ORANGE);
   doc.rect(0, 96, 595, 4).fill(BLACK);
   doc.image(path.join(ASSETS, 'logo.png'), LEFT, 22, { width: 52 });
-  doc.fillColor('#fff').font('bold').fontSize(19).text('Oasis JEE Classes', LEFT + 66, 24, { width: 260 });
-  doc.font('regular').fontSize(9).text('P.C. Colony, Kankarbagh, Patna', LEFT + 66, 52, { width: 260 });
+  doc.fillColor('#fff').font('bold').fontSize(19).text(name, LEFT + 66, 24, { width: 260 });
+  doc.font('regular').fontSize(9).text(address, LEFT + 66, 52, { width: 260 });
   doc.font('bold').fontSize(14).text(title, 340, 28, { width: 215, align: 'right' });
   doc.font('regular').fontSize(10).text(subtitle, 340, 50, { width: 215, height: 30, align: 'right', ellipsis: true });
 }
@@ -142,4 +142,23 @@ const admitCardPdf = ({ exam, date, startTime, endTime, subjects, instructions, 
   footer(doc);
 });
 
-module.exports = { examResultPdf, overallResultPdf, admitCardPdf, clock };
+/** The invoice printed in the portal. invoice: invoiceData(); summary: feeSummary() for this payment (optional) */
+const invoicePdf = ({ invoice, summary }) => build(`Invoice ${invoice.invoiceNo}`, (doc) => {
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const { student, payment, institute, gstPercent } = invoice;
+  header(doc, gstPercent > 0 ? 'TAX INVOICE' : 'INVOICE', `No. ${invoice.invoiceNo}`, institute);
+  let y = details(doc, [...studentPairs(student), ['Invoice date', dateText(invoice.date)], ['Payment mode', payment.mode], ['Reference', payment.transactionId], ['GSTIN', institute.gstin]], 124) + 8;
+  const half = Math.round(invoice.gstAmount * 50) / 100;
+  const gst = gstPercent > 0 ? [[`CGST @ ${gstPercent / 2}%`, inr(half)], [`SGST @ ${gstPercent / 2}%`, inr(invoice.gstAmount - half)]] : [];
+  const columns = (title) => [{ title, width: 365 }, { title: 'Amount', width: 150, align: 'right' }];
+  y = table(doc, columns('Description'), [...invoice.items.map(i => [i.description, inr(i.amount)]), ...gst], y, ['Total paid', inr(invoice.total)]) + 18;
+  if (summary?.totalFee > 0) {
+    y = table(doc, columns('Fee account after this payment'), [['Total course fee', inr(summary.totalFee)], ['Paid so far', inr(summary.totalPaid)]], y,
+      ['Remaining balance', summary.balance > 0 ? inr(summary.balance) : 'Nil - fully paid']) + 18;
+    if (summary.balance > 0 && summary.next) y = details(doc, [['Next installment', `${summary.next.label}: ${inr(summary.next.amount)}`], ['Due date', dateText(summary.next.dueDate)]], y);
+  }
+  doc.fillColor(GREY).font('regular').fontSize(9).text('This is a computer-generated invoice and does not need a signature.', LEFT, y + 6, { width: WIDTH });
+  footer(doc);
+});
+
+module.exports = { examResultPdf, overallResultPdf, admitCardPdf, invoicePdf, clock };
