@@ -139,7 +139,7 @@ const ExpensesPanel = ({ onChanged }) => {
         </div>
       </div>
       <div className={`${tableScroll} max-h-[32rem]`}>
-        <table className="w-full text-left min-w-[720px]">
+        <table className="ui-rtable w-full text-left min-w-[720px]">
           <thead>
             <tr className={theadRow}>
               <th className={thCls}>{t('admin.common.date')}</th>

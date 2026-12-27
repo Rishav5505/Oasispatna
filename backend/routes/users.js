@@ -16,6 +16,26 @@ const { getAccessibleStudent, isObjectId } = require('../utils/access');
 const { HttpError, createStudentAccount, createOrLinkParent, normEmail } = require('../utils/studentAccounts');
 const { notifyUser } = require('../utils/notify');
 
+const uniqueNames = (docs) => [...new Set(docs.map(d => d.name))].join(', ');
+
+// Turns ids or names (array or "a, b" text) into document ids; unknown names are created.
+// Names ignore upper/lower case, so "B1" finds the existing "b1" instead of making a second batch.
+// The same subject or batch name can exist in several classes: the ones in `classIds` are used.
+const resolveIds = async (items, Model, classIds = []) => {
+  const list = (Array.isArray(items) ? items : String(items || '').split(',')).map(i => String(i).trim()).filter(Boolean);
+  const mine = classIds.map(String);
+  const ids = new Set();
+  for (const item of list) {
+    if (/^[0-9a-fA-F]{24}$/.test(item)) { ids.add(item); continue; }
+    const name = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let docs = await Model.find({ name: new RegExp(`^\\s*${name}\\s*$`, 'i') });
+    if (!docs.length) docs = [await Model.create({ name: item })];
+    const inClass = docs.filter(d => d.classId && mine.includes(String(d.classId)));
+    (inClass.length ? inClass : docs.slice(0, 1)).forEach(d => ids.add(String(d._id)));
+  }
+  return [...ids];
+};
+
 const safeUser = (u) => {
   if (!u) return u;
   const o = u.toObject ? u.toObject() : { ...u };
@@ -47,9 +67,9 @@ router.get('/', auth, roleAuth('admin'), async (req, res) => {
         if (profile) {
           userObj.teacherProfile = profile;
           // Flatten for easier frontend access if needed
-          userObj.subjects = profile.subjects.map(s => s.name).join(', ');
-          userObj.classes = profile.classes.map(c => c.name).join(', ');
-          userObj.batches = profile.batches.map(b => b.name).join(', ');
+          userObj.subjects = uniqueNames(profile.subjects);
+          userObj.classes = uniqueNames(profile.classes);
+          userObj.batches = uniqueNames(profile.batches);
           userObj.teacherId = profile._id;
         }
       }
@@ -187,47 +207,9 @@ router.post('/teachers', auth, roleAuth('admin'), async (req, res) => {
     });
     await user.save();
 
-    // Resolve Subject IDs
-    let subjectIds = [];
-    if (subjects) {
-      const subjectNames = subjects.split(',').map(s => s.trim());
-      for (const sName of subjectNames) {
-        let subject = await Subject.findOne({ name: sName });
-        if (!subject) {
-          subject = new Subject({ name: sName });
-          await subject.save();
-        }
-        subjectIds.push(subject._id);
-      }
-    }
-
-    // Resolve Batch IDs
-    let batchIds = [];
-    if (batches) {
-      const batchNames = batches.split(',').map(b => b.trim());
-      for (const bName of batchNames) {
-        let batch = await Batch.findOne({ name: bName });
-        if (!batch) {
-          batch = new Batch({ name: bName });
-          await batch.save();
-        }
-        batchIds.push(batch._id);
-      }
-    }
-
-    // Resolve Class IDs
-    let classIds = [];
-    if (classes) {
-      const classNames = classes.split(',').map(c => c.trim());
-      for (const cName of classNames) {
-        let cls = await Class.findOne({ name: cName });
-        if (!cls) {
-          cls = new Class({ name: cName });
-          await cls.save();
-        }
-        classIds.push(cls._id);
-      }
-    }
+    const classIds = await resolveIds(classes, Class);
+    const subjectIds = await resolveIds(subjects, Subject, classIds);
+    const batchIds = await resolveIds(batches, Batch, classIds);
 
     const teacher = new Teacher({
       userId: user._id,
@@ -261,39 +243,9 @@ router.put('/teachers/:id', auth, roleAuth('admin'), async (req, res) => {
     const teacher = await Teacher.findById(req.params.id);
     if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
 
-    // Helper to resolve IDs - accepts array of IDs or names
-    const resolveIds = async (items, Model) => {
-      if (!items || (Array.isArray(items) && items.length === 0)) return [];
-      const arr = Array.isArray(items) ? items : items.split(',').map(i => i.trim());
-      const ids = [];
-      for (const item of arr) {
-        // Check if item is a valid MongoDB ObjectId
-        if (item.match(/^[0-9a-fA-F]{24}$/)) {
-          ids.push(item); // Already an ID
-        } else {
-          // It's a name, find or create
-          let doc = await Model.findOne({ name: item });
-          if (!doc) {
-            doc = new Model({ name: item });
-            await doc.save();
-          }
-          ids.push(doc._id);
-        }
-      }
-      return ids;
-    };
-
-    if (subjects !== undefined) {
-      teacher.subjects = await resolveIds(subjects, Subject);
-    }
-
-    if (batches !== undefined) {
-      teacher.batches = await resolveIds(batches, Batch);
-    }
-
-    if (classes !== undefined) {
-      teacher.classes = await resolveIds(classes, Class);
-    }
+    if (classes !== undefined) teacher.classes = await resolveIds(classes, Class);
+    if (subjects !== undefined) teacher.subjects = await resolveIds(subjects, Subject, teacher.classes);
+    if (batches !== undefined) teacher.batches = await resolveIds(batches, Batch, teacher.classes);
 
     if (req.body.monthlySalary !== undefined) {
       const sal = Number(req.body.monthlySalary);

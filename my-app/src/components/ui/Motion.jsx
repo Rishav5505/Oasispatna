@@ -52,13 +52,13 @@ const TONES = {
 export const StatCard = ({ icon: Icon, label, value, prefix, suffix, decimals, hint, tone = 'brand', onClick, className = '' }) => (
   <Tilt3D
     onClick={onClick}
-    className={`ui-card ui-card-hover group relative overflow-hidden p-5 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+    className={`ui-card ui-card-hover group relative overflow-hidden p-4 sm:p-5 ${onClick ? 'cursor-pointer' : ''} ${className}`}
   >
     <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-brand-500/5 group-hover:bg-brand-500/10 group-hover:scale-125 transition-all duration-500" />
-    <div className="relative flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{label}</p>
-        <p className="mt-2 text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+    <div className="relative flex flex-col-reverse sm:flex-row items-start justify-between gap-3">
+      <div className="min-w-0 max-w-full">
+        <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider text-gray-400">{label}</p>
+        <p className="mt-1 sm:mt-2 text-2xl sm:text-3xl whitespace-nowrap font-extrabold text-gray-900 dark:text-white tracking-tight">
           <AnimatedNumber value={value} prefix={prefix} suffix={suffix} decimals={decimals} />
         </p>
         {hint && <p className="mt-1 text-xs font-medium text-gray-500">{hint}</p>}

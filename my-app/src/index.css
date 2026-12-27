@@ -401,3 +401,30 @@
   from { transform: rotateX(-22deg) rotateY(0deg); }
   to { transform: rotateX(-22deg) rotateY(360deg); }
 }
+
+/* ---------- Phones ---------- */
+/* Wide tables become cards: one row = one card. Column names come from utils/tableLabels.js */
+@media (max-width: 639px) {
+  table.ui-rtable { display: block; min-width: 0 !important; }
+  .ui-rtable > thead { display: none; }
+  .ui-rtable > tbody { display: block; }
+  .ui-rtable > tbody > tr { display: block; padding: 0.65rem 0; }
+  .ui-rtable > tbody > tr > td {
+    display: grid; grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr); column-gap: 1rem; align-items: center;
+    padding: 0.4rem 1rem !important; text-align: right !important; min-width: 0 !important; max-width: none !important; width: auto !important;
+  }
+  .ui-rtable > tbody > tr > td::before { content: attr(data-label); text-align: left; font-size: 0.7rem; font-weight: 700; color: #9ca3af; }
+  .ui-rtable > tbody > tr > td > * { grid-column: 2; justify-self: end; max-width: 100%; }
+  .ui-rtable > tbody > tr > td:first-child > *, .ui-rtable > tbody > tr > td[colspan]:not([colspan="1"]) > * { justify-self: stretch; }
+  .ui-rtable > tbody > tr > td > .flex-wrap, .ui-rtable > tbody > tr > td > .justify-center { justify-content: flex-end; }
+  .ui-rtable > tbody > tr > td:first-child, .ui-rtable > tbody > tr > td[colspan]:not([colspan="1"]) { display: block; text-align: left !important; }
+  .ui-rtable > tbody > tr > td:first-child > .flex-wrap, .ui-rtable > tbody > tr > td:first-child > .justify-center { justify-content: flex-start; }
+  .ui-rtable > tbody > tr > td:first-child::before, .ui-rtable > tbody > tr > td:empty { display: none; }
+  .ui-rtable > tbody > tr > td[colspan]:not([colspan="1"]) { text-align: center !important; }
+}
+
+/* Touch screens: iPhones zoom in on fields smaller than 16px, and small buttons are hard to hit */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: max(16px, 1em) !important; }
+  main button:not([class*=' w-']):not([class^='w-']):not([class*=' h-']):not([class^='h-']) { min-height: 36px; }
+}

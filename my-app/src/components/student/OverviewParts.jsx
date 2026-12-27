@@ -1,4 +1,5 @@
 import React from 'react';
+import { academicSession } from '../../utils/session';
 import {
     FiUser, FiPhone, FiMail, FiCamera, FiCalendar, FiClock, FiEdit2, FiX, FiSave, FiCheck, FiAlertCircle,
     FiBarChart2, FiFileText, FiAward, FiDownload, FiPrinter, FiCreditCard, FiChevronRight, FiBookOpen, FiActivity,
@@ -230,7 +231,7 @@ export const AcademicReports = ({ cumulativeSummary, marks, onViewSummary, onVie
                                 <span className="text-sm font-extrabold text-white">{cumulativeSummary.percentage}%</span>
                             </ProgressRing>
                             <div className="min-w-0">
-                                <p className="text-[11px] font-bold uppercase tracking-widest text-white/70">Academic Session 2025-26</p>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-white/70">Academic Session {academicSession()}</p>
                                 <h3 className="text-xl font-extrabold tracking-tight">Final Cumulative Record</h3>
                                 <p className="text-sm text-white/80">Aggregate score across all exams</p>
                             </div>

@@ -71,7 +71,7 @@ const PendingApprovals = ({ onChanged, classFilter = '' }) => {
         <button onClick={load} className={iconBtn} title="Refresh" aria-label="Refresh pending approvals"><FiRefreshCw className={loading ? 'animate-spin' : ''} /></button>
       </div>
       <div className={`${tableScroll} max-h-[28rem]`}>
-        <table className="w-full text-left min-w-[760px]">
+        <table className="ui-rtable w-full text-left min-w-[760px]">
           <thead>
             <tr className={theadRow}>
               <th className={thCls}>Student</th>
@@ -217,7 +217,7 @@ const Defaulters = ({ reloadKey, canRemind = true, classFilter = '', onSelectStu
         </div>
       </div>
       <div className={`${tableScroll} max-h-[36rem]`}>
-        <table className="w-full text-left min-w-[860px]">
+        <table className="ui-rtable w-full text-left min-w-[860px]">
           <thead>
             <tr className={theadRow}>
               <th className={thCls}>Student</th>

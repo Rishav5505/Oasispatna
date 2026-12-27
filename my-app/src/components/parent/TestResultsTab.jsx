@@ -207,7 +207,7 @@ const TestResultsTab = ({ tests, loading, childName, analysis, analysisLoading }
                 ) : (
                     <>
                         <div className="overflow-x-auto ui-scrollbar rounded-2xl ring-1 ring-gray-100 dark:ring-white/5">
-                            <table className="w-full text-left border-collapse min-w-[640px]">
+                            <table className="ui-rtable w-full text-left border-collapse min-w-[640px]">
                                 <thead className="bg-gray-50 dark:bg-white/[0.03]">
                                     <tr className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                                         <th className="py-3 pl-4">Test</th>

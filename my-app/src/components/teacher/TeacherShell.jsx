@@ -261,6 +261,7 @@ const NotificationBell = ({ notifications, notices, onSeen, onNavigate }) => {
 };
 
 const AvatarMenu = ({ user, onNavigate, onLogout }) => {
+    const { theme, toggleTheme } = useTheme() || {};
     const [open, setOpen] = useState(false);
     return (
         <div className="relative">
@@ -281,6 +282,11 @@ const AvatarMenu = ({ user, onNavigate, onLogout }) => {
                                 <m.icon /> {m.label}
                             </button>
                         ))}
+                        {toggleTheme && (
+                            <button type="button" onClick={() => { setOpen(false); toggleTheme(); }} className="sm:hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-200">
+                                {theme === 'dark' ? <FiSun /> : <FiMoon />} {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                            </button>
+                        )}
                         <div className="my-1 h-px bg-gray-100 dark:bg-white/5" />
                         <button type="button" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
                             <FiLogOut /> Log out
@@ -385,11 +391,11 @@ const TeacherShell = ({ activeTab, onNavigate, user, onLogout, badges, notificat
 
             <main className="flex-1 flex flex-col min-w-0 relative">
                 <div className="absolute inset-x-0 top-0 h-80 bg-brand-mesh pointer-events-none opacity-70" />
-                <header className="relative z-30 h-16 md:h-[72px] flex items-center gap-3 px-4 md:px-8 ui-glass border-b border-gray-100/80 dark:border-white/5">
+                <header className="relative z-30 h-16 md:h-[72px] flex items-center gap-1 sm:gap-3 px-3 sm:px-4 md:px-8 ui-glass border-b border-gray-100/80 dark:border-white/5">
                     <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5">
                         <FiMenu className="text-lg" />
                     </button>
-                    <img src={oasisLogo} alt="" className="lg:hidden w-8 h-8 object-contain" />
+                    <img src={oasisLogo} alt="" className="hidden sm:block lg:hidden w-8 h-8 object-contain" />
                     <div className="min-w-0 flex-1">
                         <p className="hidden sm:block text-[11px] font-semibold text-gray-400">Teacher <span className="mx-1">/</span> {t(current.groupK)}</p>
                         <h1 className="text-base md:text-lg font-extrabold tracking-tight truncate">{t(current.k)}</h1>
@@ -409,7 +415,7 @@ const TeacherShell = ({ activeTab, onNavigate, user, onLogout, badges, notificat
                     <LanguageToggle className="hidden sm:inline-flex" />
                     <PushToggle compact className="hidden sm:flex" />
                     {toggleTheme && (
-                        <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-white/5 transition">
+                        <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="hidden sm:flex w-10 h-10 rounded-xl items-center justify-center text-gray-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-white/5 transition">
                             {theme === 'dark' ? <FiSun className="text-lg hover:rotate-45 transition-transform" /> : <FiMoon className="text-lg" />}
                         </button>
                     )}

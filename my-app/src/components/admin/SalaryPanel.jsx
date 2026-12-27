@@ -150,7 +150,7 @@ const SalaryPanel = ({ teachers = [], onTeachersChanged }) => {
           </div>
         </div>
         <div className={`${tableScroll} max-h-[32rem]`}>
-          <table className="w-full text-left min-w-[860px]">
+          <table className="ui-rtable w-full text-left min-w-[860px]">
             <thead>
               <tr className={theadRow}>
                 <th className={thCls}>{t('admin.sal.teacher')}</th>

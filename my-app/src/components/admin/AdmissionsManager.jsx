@@ -344,7 +344,7 @@ const AdmissionsManager = ({ canApprove = false, reloadKey = 0 }) => {
 
       <div className="ui-card overflow-hidden">
         <div className={`${tableScroll} max-h-[65vh]`}>
-          <table className="w-full text-left min-w-[820px]">
+          <table className="ui-rtable w-full text-left min-w-[820px]">
             <thead>
               <tr className={theadRow}>
                 <th className={thCls}>{t('admin.adm.applicant')}</th>

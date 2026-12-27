@@ -178,7 +178,7 @@ const MarksPanel = ({
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto ui-scrollbar">
-                                    <table className="w-full text-left min-w-[560px]">
+                                    <table className="ui-rtable w-full text-left min-w-[560px]">
                                         <thead className="bg-gray-50 dark:bg-white/[0.03] sticky top-0">
                                             <tr className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                                                 <th className="px-5 py-3">Student</th>

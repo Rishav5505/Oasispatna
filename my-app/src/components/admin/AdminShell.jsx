@@ -137,11 +137,11 @@ export const Topbar = ({ activeTab, onOpenSidebar, onOpenPalette, notifications 
   const unread = notifications.reduce((a, n) => a + (n.count || 0), 0);
 
   return (
-    <header className="sticky top-0 z-30 h-16 md:h-[4.5rem] shrink-0 ui-glass !border-x-0 !border-t-0 !border-b-gray-100 dark:!border-b-white/5 flex items-center gap-3 px-4 md:px-8">
+    <header className="sticky top-0 z-30 h-16 md:h-[4.5rem] shrink-0 ui-glass !border-x-0 !border-t-0 !border-b-gray-100 dark:!border-b-white/5 flex items-center gap-1 sm:gap-3 px-3 sm:px-4 md:px-8">
       <button type="button" onClick={onOpenSidebar} className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-white/5" aria-label="Open menu">
         <FiMenu className="text-xl" />
       </button>
-      {logoMark && <img src={logoMark} alt="" className="lg:hidden w-8 h-8 object-contain" />}
+      {logoMark && <img src={logoMark} alt="" className="hidden sm:block lg:hidden w-8 h-8 object-contain" />}
 
       <div className="min-w-0">
         <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-gray-400">
@@ -160,7 +160,7 @@ export const Topbar = ({ activeTab, onOpenSidebar, onOpenPalette, notifications 
         <kbd className="px-1.5 py-0.5 rounded-md bg-white dark:bg-ink-800 border border-gray-200 dark:border-white/10 text-[10px] font-bold text-gray-500">{isMac ? '⌘' : 'Ctrl'} K</kbd>
       </button>
 
-      <div className="flex items-center gap-1.5 md:gap-2 ml-auto md:ml-4">
+      <div className="flex items-center gap-0.5 sm:gap-1.5 md:gap-2 ml-auto md:ml-4 shrink-0">
         <button type="button" onClick={onOpenPalette} className="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-white/5" aria-label="Search">
           <FiSearch className="text-lg" />
         </button>
@@ -171,7 +171,7 @@ export const Topbar = ({ activeTab, onOpenSidebar, onOpenPalette, notifications 
           <button
             type="button"
             onClick={theme.toggleTheme}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-white/5 transition-all"
+            className="hidden sm:flex w-10 h-10 rounded-xl items-center justify-center text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-white/5 transition-all"
             aria-label={theme.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme.theme === 'dark' ? <FiSun className="text-lg transition-transform hover:rotate-45" /> : <FiMoon className="text-lg" />}
@@ -237,6 +237,11 @@ export const Topbar = ({ activeTab, onOpenSidebar, onOpenPalette, notifications 
               <button type="button" onClick={() => { setMenuOpen(false); onNavigate('profile'); }} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-brand-50 dark:hover:bg-white/5">
                 <FiSettings /> {nav.profileItem.label}
               </button>
+              {theme?.toggleTheme && (
+                <button type="button" onClick={() => { setMenuOpen(false); theme.toggleTheme(); }} className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-200">
+                  {theme.theme === 'dark' ? <FiSun /> : <FiMoon />} {theme.theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                </button>
+              )}
               <button type="button" onClick={onLogout} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
                 <FiLogOut /> Sign out
               </button>

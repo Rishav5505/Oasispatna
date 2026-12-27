@@ -1,6 +1,7 @@
 import React from 'react';
 import { FiX, FiChevronRight, FiBell, FiPrinter, FiAward } from 'react-icons/fi';
 import { HiOutlineSpeakerphone } from 'react-icons/hi';
+import { academicSession } from '../../utils/session';
 import oasisLogo from '../../assets/oasis_logo.png';
 import oasisFullLogo from '../../assets/oasis_full_logo.png';
 
@@ -177,7 +178,7 @@ export const ReportCardModal = ({ report, onClose, attendancePct }) => {
                                 </div>
                                 <div className="sm:text-right">
                                     <h1 className="text-3xl md:text-4xl font-black text-ink-900 mb-1">REPORT CARD</h1>
-                                    <p className="text-gray-500 font-bold uppercase text-xs tracking-widest">{report.exam?.name} - 2026</p>
+                                    <p className="text-gray-500 font-bold uppercase text-xs tracking-widest">{report.exam?.name} · {academicSession()}</p>
                                 </div>
                             </div>
 
@@ -217,9 +218,9 @@ export const ReportCardModal = ({ report, onClose, attendancePct }) => {
                                             <th className="px-5 py-4 text-left font-black text-xs uppercase tracking-widest">Subject</th>
                                             {consolidated ? (
                                                 <>
-                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Unit (20%)</th>
-                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Monthly (30%)</th>
-                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Final (50%)</th>
+                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Unit</th>
+                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Monthly</th>
+                                                    <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Final</th>
                                                     <th className="px-3 py-4 text-center font-black text-xs uppercase tracking-widest whitespace-nowrap">Total</th>
                                                 </>
                                             ) : (
@@ -242,7 +243,7 @@ export const ReportCardModal = ({ report, onClose, attendancePct }) => {
                                                             <td className="px-3 py-4 text-center font-bold text-gray-600">{sub.unit || 0}</td>
                                                             <td className="px-3 py-4 text-center font-bold text-gray-600">{sub.monthly || 0}</td>
                                                             <td className="px-3 py-4 text-center font-bold text-gray-600">{sub.final || 0}</td>
-                                                            <td className="px-3 py-4 text-center font-black text-brand-600 text-lg">{sub.total || 0}</td>
+                                                            <td className="px-3 py-4 text-center font-black text-brand-600 text-lg whitespace-nowrap">{sub.total || 0}<span className="text-xs text-gray-400"> / {sub.maxMarks || 100}</span></td>
                                                         </>
                                                     ) : (
                                                         <>

@@ -12,6 +12,7 @@ import {
 import oasisLogo from '../assets/oasis_logo.png';
 import oasisFullLogo from '../assets/oasis_full_logo.png';
 import config from '../config';
+import { academicSession } from '../utils/session';
 import { notify, toast } from '../utils/notify';
 import OverviewAnalytics from '../components/admin/OverviewAnalytics';
 import AddStudentModal from '../components/admin/AddStudentModal';
@@ -51,9 +52,10 @@ import { toastError } from '../components/admin/adminApi';
 import { liveClassStatus } from '../components/admin/liveStatus';
 
 const photoUrl = (p) => (p ? `${config.API_URL.replace('/api', '')}${p}` : null);
-const SUBJECT_OPTIONS = ['Physics', 'Chemistry', 'Maths', 'Biology', 'English'];
-const CLASS_OPTIONS = ['Class 9', 'Class 10'];
-const BATCH_OPTIONS = ['B1', 'B2'];
+// Used only while the institute has not created any subject yet
+const DEFAULT_SUBJECTS = ['Physics', 'Chemistry', 'Maths', 'Biology', 'English'];
+const uniqueNames = (list) => [...new Set(list.map(i => i.name?.trim()).filter(Boolean))];
+const pctOf = (sub) => ((sub.total ?? sub.obtained ?? 0) / (sub.maxMarks || 100)) * 100;
 const LIVE_TONE = { 'LIVE NOW': 'red', UPCOMING: 'brand', COMPLETED: 'gray', CANCELLED: 'gray' };
 
 // Toggle-chip multi-select over a comma-separated string (same storage format as before).
@@ -87,6 +89,10 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [availableClasses, setAvailableClasses] = useState([]);
   const [availableSubjects, setAvailableSubjects] = useState([]);
+  const [availableBatches, setAvailableBatches] = useState([]);
+  const classOptions = uniqueNames(availableClasses);
+  const batchOptions = uniqueNames(availableBatches);
+  const subjectOptions = availableSubjects.length ? uniqueNames(availableSubjects) : DEFAULT_SUBJECTS;
   const [selectedResultClass, setSelectedResultClass] = useState('');
   const [selectedResultExam, setSelectedResultExam] = useState('');
   const [availableExams, setAvailableExams] = useState([]);
@@ -251,6 +257,9 @@ const AdminDashboard = () => {
 
   // Fetch tab data lazily
   useEffect(() => {
+    if (activeTab === 'teachers') {
+      fetchMetadata(); // classes or batches may have just been added
+    }
     if (activeTab === 'tests') {
       fetchTests();
     }
@@ -365,7 +374,10 @@ const AdminDashboard = () => {
 
       // Filter for today's attendance
       const today = new Date().toLocaleDateString('en-CA');
-      const presentCount = res.data.filter(a => a.date.split('T')[0] === today && a.status === 'present').length;
+      // Local date (not UTC), and each teacher once even if they checked in for several classes
+      const presentCount = new Set(res.data
+        .filter(a => a.status === 'present' && new Date(a.date).toLocaleDateString('en-CA') === today)
+        .map(a => a.teacherId?._id || a.teacherId)).size;
 
       setStats(prev => ({ ...prev, presentTeachers: presentCount }));
     } catch (err) {
@@ -377,12 +389,14 @@ const AdminDashboard = () => {
     try {
       const token = localStorage.getItem('token');
       const headers = { 'Authorization': `Bearer ${token}` };
-      const [classesRes, subjectsRes] = await Promise.all([
+      const [classesRes, subjectsRes, batchesRes] = await Promise.all([
         axios.get(`${config.API_URL}/users/classes`, { headers }),
-        axios.get(`${config.API_URL}/users/subjects`, { headers })
+        axios.get(`${config.API_URL}/users/subjects`, { headers }),
+        axios.get(`${config.API_URL}/users/batches`, { headers })
       ]);
       setAvailableClasses(classesRes.data);
       setAvailableSubjects(subjectsRes.data);
+      setAvailableBatches(batchesRes.data);
     } catch (err) {
       console.error('Error fetching metadata:', err);
     }
@@ -928,7 +942,7 @@ const AdminDashboard = () => {
 
                 <div className="ui-card overflow-hidden">
                   <div className={`${tableScroll} max-h-[68vh]`}>
-                    <table className="w-full text-left border-collapse min-w-[820px]">
+                    <table className="ui-rtable w-full text-left border-collapse min-w-[820px]">
                       <thead>
                         <tr className={theadRow}>
                           <th className={thCls}>Student</th>
@@ -1082,7 +1096,7 @@ const AdminDashboard = () => {
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 md:gap-6">
                   <div className="xl:col-span-2 ui-card overflow-hidden h-fit">
                     <div className={`${tableScroll} max-h-[70vh]`}>
-                      <table className="w-full text-left min-w-[640px]">
+                      <table className="ui-rtable w-full text-left min-w-[640px]">
                         <thead>
                           <tr className={theadRow}>
                             <th className={thCls}>Parent</th>
@@ -1187,7 +1201,7 @@ const AdminDashboard = () => {
 
                 <div className="ui-card overflow-hidden">
                   <div className={`${tableScroll} max-h-[60vh]`}>
-                    <table className="w-full text-left border-collapse min-w-[820px]">
+                    <table className="ui-rtable w-full text-left border-collapse min-w-[820px]">
                       <thead>
                         <tr className={theadRow}>
                           <th className={thCls}>Faculty member</th>
@@ -1271,13 +1285,13 @@ const AdminDashboard = () => {
                       <input id="t-phone" type="tel" placeholder="+91 9876543210" value={teacherForm.phone} onChange={(e) => setTeacherForm({ ...teacherForm, phone: e.target.value })} className={inputCls} required />
                     </div>
                     <div className="md:col-span-2 lg:col-span-3">
-                      <ChipToggleGroup label="Assign subjects" options={SUBJECT_OPTIONS} value={teacherForm.subjects} onChange={(v) => setTeacherForm({ ...teacherForm, subjects: v })} />
+                      <ChipToggleGroup label="Assign subjects" options={subjectOptions} value={teacherForm.subjects} onChange={(v) => setTeacherForm({ ...teacherForm, subjects: v })} />
                     </div>
                     <div className="md:col-span-1 lg:col-span-1">
-                      <ChipToggleGroup label="Assign classes" options={CLASS_OPTIONS} value={teacherForm.classes} onChange={(v) => setTeacherForm({ ...teacherForm, classes: v })} />
+                      <ChipToggleGroup label="Assign classes" options={classOptions} value={teacherForm.classes} onChange={(v) => setTeacherForm({ ...teacherForm, classes: v })} />
                     </div>
                     <div className="md:col-span-1 lg:col-span-2">
-                      <ChipToggleGroup label="Assigned batches" options={BATCH_OPTIONS} value={teacherForm.batches} onChange={(v) => setTeacherForm({ ...teacherForm, batches: v })} />
+                      <ChipToggleGroup label="Assigned batches" options={batchOptions} value={teacherForm.batches} onChange={(v) => setTeacherForm({ ...teacherForm, batches: v })} />
                     </div>
                     <div className="md:col-span-1 lg:col-span-2">
                       <label className={labelCls} htmlFor="t-pass">Access password (optional)</label>
@@ -1431,7 +1445,7 @@ const AdminDashboard = () => {
 
                 <div className="ui-card overflow-hidden">
                   <div className={`${tableScroll} max-h-[65vh]`}>
-                    <table className="w-full text-left border-collapse min-w-[800px]">
+                    <table className="ui-rtable w-full text-left border-collapse min-w-[800px]">
                       <thead>
                         <tr className={theadRow}>
                           <th className={thCls}>Assessment</th>
@@ -1611,7 +1625,7 @@ const AdminDashboard = () => {
                     </div>
 
                     <div className={`${tableScroll} max-h-[65vh]`}>
-                      <table className="w-full text-left min-w-[760px]">
+                      <table className="ui-rtable w-full text-left min-w-[760px]">
                         <thead>
                           <tr className={theadRow}>
                             <th className={thCls}>Rank</th>
@@ -1868,7 +1882,7 @@ const AdminDashboard = () => {
           bodyClass="p-0"
           footer={<button onClick={() => setViewingAttendanceTeacher(null)} className="ui-btn-dark">Close</button>}
         >
-          <table className="w-full text-left">
+          <table className="ui-rtable w-full text-left">
             <thead>
               <tr className={theadRow}>
                 <th className={thCls}>Date</th>
@@ -1943,9 +1957,9 @@ const AdminDashboard = () => {
       {showAssignModal && editingTeacher && (
         <Modal icon={FiSettings} title="Manage assignments" subtitle={editingTeacher.name} onClose={() => setShowAssignModal(false)} maxWidth="max-w-lg">
           <form onSubmit={handleUpdateTeacherAssignments} className="space-y-6">
-            <ChipToggleGroup label="Subjects" options={SUBJECT_OPTIONS} value={assignForm.subjects} onChange={(v) => setAssignForm({ ...assignForm, subjects: v })} />
-            <ChipToggleGroup label="Classes" options={CLASS_OPTIONS} value={assignForm.classes} onChange={(v) => setAssignForm({ ...assignForm, classes: v })} />
-            <ChipToggleGroup label="Batches" options={BATCH_OPTIONS} value={assignForm.batches} onChange={(v) => setAssignForm({ ...assignForm, batches: v })} />
+            <ChipToggleGroup label="Subjects" options={subjectOptions} value={assignForm.subjects} onChange={(v) => setAssignForm({ ...assignForm, subjects: v })} />
+            <ChipToggleGroup label="Classes" options={classOptions} value={assignForm.classes} onChange={(v) => setAssignForm({ ...assignForm, classes: v })} />
+            <ChipToggleGroup label="Batches" options={batchOptions} value={assignForm.batches} onChange={(v) => setAssignForm({ ...assignForm, batches: v })} />
             <div className="flex justify-end gap-2.5 pt-2">
               <button type="button" onClick={() => setShowAssignModal(false)} className="ui-btn-secondary">Cancel</button>
               <button type="submit" className="ui-btn-primary"><FiCheck /> Update assignments</button>
@@ -1972,7 +1986,7 @@ const AdminDashboard = () => {
             <div className="p-6 space-y-3">{[0, 1, 2, 3].map(i => <SkeletonBlock key={i} className="h-12 !rounded-xl" />)}</div>
           ) : (
             <div className={tableScroll}>
-              <table className="w-full text-left border-collapse min-w-[640px]">
+              <table className="ui-rtable w-full text-left border-collapse min-w-[640px]">
                 <thead>
                   <tr className={theadRow}>
                     <th className={thCls}>Rank</th>
@@ -2063,7 +2077,7 @@ const AdminDashboard = () => {
                     </div>
                     <div className="text-right">
                       <h1 className="text-4xl font-extrabold text-ink-900 mb-1">REPORT CARD</h1>
-                      <p className="text-gray-500 font-bold uppercase text-xs tracking-widest">{examSummary?.examName} - 2026</p>
+                      <p className="text-gray-500 font-bold uppercase text-xs tracking-widest">{examSummary?.examName} · {academicSession()}</p>
                     </div>
                   </div>
 
@@ -2117,10 +2131,10 @@ const AdminDashboard = () => {
                             <td className="px-2 py-4 text-center font-bold text-gray-600 border-r border-gray-100 bg-gray-50/30">{sub.unit || 0}</td>
                             <td className="px-2 py-4 text-center font-bold text-gray-600 border-r border-gray-100">{sub.monthly || 0}</td>
                             <td className="px-2 py-4 text-center font-bold text-brand-500 border-r border-gray-100 bg-brand-50/20">{sub.final || 0}</td>
-                            <td className="px-4 py-4 text-center font-extrabold text-brand-700 text-lg border-r border-gray-100 bg-brand-50/40">{sub.total || 0}</td>
+                            <td className="px-4 py-4 text-center font-extrabold text-brand-700 text-lg border-r border-gray-100 bg-brand-50/40 whitespace-nowrap">{sub.total ?? sub.obtained ?? 0}<span className="text-xs text-gray-400"> / {sub.maxMarks || 100}</span></td>
                             <td className="px-4 py-4 text-right">
-                              <span className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase ${sub.total >= 40 ? 'bg-brand-50 text-brand-700' : 'bg-red-50 text-red-600'}`}>
-                                {sub.total >= 90 ? 'A+' : sub.total >= 80 ? 'A' : sub.total >= 70 ? 'B+' : sub.total >= 60 ? 'B' : sub.total >= 40 ? 'C' : 'FAIL'}
+                              <span className={`px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase ${pctOf(sub) >= 40 ? 'bg-brand-50 text-brand-700' : 'bg-red-50 text-red-600'}`}>
+                                {pctOf(sub) >= 90 ? 'A+' : pctOf(sub) >= 80 ? 'A' : pctOf(sub) >= 70 ? 'B+' : pctOf(sub) >= 60 ? 'B' : pctOf(sub) >= 40 ? 'C' : 'FAIL'}
                               </span>
                             </td>
                           </tr>

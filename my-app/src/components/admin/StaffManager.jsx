@@ -64,7 +64,7 @@ const StaffManager = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 md:gap-6">
         <div className="xl:col-span-2 ui-card overflow-hidden h-fit">
           <div className={`${tableScroll} max-h-[65vh]`}>
-            <table className="w-full text-left min-w-[620px]">
+            <table className="ui-rtable w-full text-left min-w-[620px]">
               <thead>
                 <tr className={theadRow}>
                   <th className={thCls}>{t('admin.staff.member')}</th>

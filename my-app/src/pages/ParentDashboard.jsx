@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
+import { academicSession } from '../utils/session';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -738,19 +739,19 @@ const ParentDashboard = () => {
         : <EmptyState icon={FiUserX} title={t('parent.noChildTitle')} hint={t('parent.noChildHint')} />;
 
     const renderReportAction = (variant = 'glass') => (
-        <div className={`flex items-stretch rounded-xl overflow-hidden ${variant === 'glass' ? 'bg-white/10 ring-1 ring-white/25 backdrop-blur-md' : 'bg-white dark:bg-ink-800 ring-1 ring-gray-200 dark:ring-white/10'}`}>
+        <div className={`flex flex-col sm:flex-row items-stretch rounded-xl overflow-hidden ${variant === 'glass' ? 'bg-white/10 ring-1 ring-white/25 backdrop-blur-md' : 'bg-white dark:bg-ink-800 ring-1 ring-gray-200 dark:ring-white/10'}`}>
             <input
                 type="month"
                 value={reportMonth}
                 max={new Date().toISOString().slice(0, 7)}
                 onChange={(e) => setReportMonth(e.target.value)}
                 aria-label="Report month"
-                className={`bg-transparent text-xs font-bold px-3 outline-none border-none focus:ring-0 min-w-0 w-32 ${variant === 'glass' ? 'text-white [color-scheme:dark]' : 'text-gray-700 dark:text-gray-200 dark:[color-scheme:dark]'}`}
+                className={`bg-transparent text-xs font-bold px-3 py-2 sm:py-0 outline-none border-none focus:ring-0 min-w-0 w-full sm:w-32 ${variant === 'glass' ? 'text-white [color-scheme:dark]' : 'text-gray-700 dark:text-gray-200 dark:[color-scheme:dark]'}`}
             />
             <button
                 onClick={handleDownloadProgressReport}
                 disabled={!currentChild}
-                className={`px-4 py-2.5 font-bold text-xs flex items-center gap-2 whitespace-nowrap transition-colors disabled:opacity-50 ${variant === 'glass' ? 'text-white bg-black/25 hover:bg-black/40' : 'text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-500/10 hover:bg-brand-100'}`}
+                className={`px-4 py-2.5 font-bold text-xs flex items-center justify-center gap-2 whitespace-nowrap transition-colors disabled:opacity-50 ${variant === 'glass' ? 'text-white bg-black/25 hover:bg-black/40' : 'text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-500/10 hover:bg-brand-100'}`}
             >
                 <FiDownload /> Progress report
             </button>
@@ -1233,7 +1234,7 @@ const ParentDashboard = () => {
                                                 <div>
                                                     <div className="flex flex-wrap gap-2 mb-2">
                                                         <span className="ui-badge bg-white/15 ring-1 ring-white/25 text-white">Official record</span>
-                                                        <span className="ui-badge bg-black/20 text-white">2025-26</span>
+                                                        <span className="ui-badge bg-black/20 text-white">{academicSession()}</span>
                                                     </div>
                                                     <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight">Final cumulative record</h3>
                                                     <p className="text-white/80 text-sm mt-1 max-w-md">Overall academic performance summary including all unit tests, monthly assessments, and attendance records.</p>

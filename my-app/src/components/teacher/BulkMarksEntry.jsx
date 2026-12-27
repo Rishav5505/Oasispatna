@@ -177,13 +177,13 @@ const BulkMarksEntry = ({ students, classId, subjectId, examId }) => {
                 <p className="text-center py-12 text-sm text-gray-400">No students enrolled in this class.</p>
             ) : (
                 <div className="m-4 md:m-5 overflow-auto ui-scrollbar max-h-[55vh] rounded-xl border border-gray-200 dark:border-white/10">
-                    <table className="w-full text-left min-w-[520px] border-separate border-spacing-0 text-sm">
+                    <table className="w-full text-left sm:min-w-[520px] border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                                 <th className="sticky top-0 left-0 z-30 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 w-12 text-center border-b border-r border-gray-200 dark:border-white/10">#</th>
-                                <th className="sticky top-0 left-12 z-30 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 border-b border-r border-gray-200 dark:border-white/10 min-w-[200px]">Student</th>
-                                <th className="sticky top-0 z-20 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 border-b border-r border-gray-200 dark:border-white/10">Email</th>
-                                <th className="sticky top-0 z-20 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 text-center border-b border-gray-200 dark:border-white/10 w-36">Marks / {max || '—'}</th>
+                                <th className="sticky top-0 left-12 z-30 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 border-b border-r border-gray-200 dark:border-white/10 sm:min-w-[200px]">Student</th>
+                                <th className="sticky top-0 z-20 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 border-b border-r border-gray-200 dark:border-white/10 hidden sm:table-cell">Email</th>
+                                <th className="sticky top-0 z-20 bg-gray-100 dark:bg-ink-800 px-3 py-2.5 text-center border-b border-gray-200 dark:border-white/10 w-24 sm:w-36">Marks / {max || '—'}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -195,9 +195,9 @@ const BulkMarksEntry = ({ students, classId, subjectId, examId }) => {
                                     <tr key={s._id} className="group">
                                         <td className="sticky left-0 z-10 w-12 bg-gray-50 dark:bg-ink-900 group-hover:bg-brand-50 dark:group-hover:bg-ink-800 px-3 py-0 text-center text-xs font-semibold text-gray-400 tabular-nums border-b border-r border-gray-200 dark:border-white/10">{i + 1}</td>
                                         <td className="sticky left-12 z-10 bg-white dark:bg-ink-900 group-hover:bg-brand-50 dark:group-hover:bg-ink-800 px-3 py-2 border-b border-r border-gray-200 dark:border-white/10 shadow-[4px_0_8px_-6px_rgba(0,0,0,0.15)]">
-                                            <p className="font-semibold text-gray-800 dark:text-gray-100 truncate max-w-[220px]">{nameOf(s)}</p>
+                                            <p className="font-semibold text-gray-800 dark:text-gray-100 sm:truncate max-w-[220px]">{nameOf(s)}</p>
                                         </td>
-                                        <td className="bg-white dark:bg-ink-900 group-hover:bg-brand-50/50 dark:group-hover:bg-white/[0.03] px-3 py-2 text-xs text-gray-400 border-b border-r border-gray-200 dark:border-white/10 truncate max-w-[220px]">{emailOf(s) || '—'}</td>
+                                        <td className="bg-white dark:bg-ink-900 group-hover:bg-brand-50/50 dark:group-hover:bg-white/[0.03] hidden sm:table-cell px-3 py-2 text-xs text-gray-400 border-b border-r border-gray-200 dark:border-white/10 sm:truncate max-w-[220px]">{emailOf(s) || '—'}</td>
                                         <td className={`p-0 border-b border-gray-200 dark:border-white/10 ${bad ? 'bg-red-50 dark:bg-red-500/10' : has ? 'bg-emerald-50/40 dark:bg-emerald-500/5' : 'bg-white dark:bg-ink-900'}`}>
                                             <input
                                                 type="number"

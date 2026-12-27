@@ -89,7 +89,7 @@ export const MyAttendanceTab = ({ teacherData, todayAttendance, history, checkIn
                     <Badge tone="grey">{history.length} records</Badge>
                 </div>
                 <div className="overflow-x-auto ui-scrollbar max-h-[60vh]">
-                    <table className="w-full text-left min-w-[560px]">
+                    <table className="ui-rtable w-full text-left min-w-[560px]">
                         <thead className="sticky top-0 bg-gray-50 dark:bg-ink-800 z-10">
                             <tr className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                                 <th className="px-5 py-3">Date</th>

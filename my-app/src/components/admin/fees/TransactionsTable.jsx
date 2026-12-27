@@ -39,7 +39,7 @@ const TransactionsTable = ({ fees, loading, onRefresh, classFilter = '', classOf
         </div>
       </div>
       <div className={`${tableScroll} max-h-[36rem]`}>
-        <table className="w-full text-left min-w-[760px]">
+        <table className="ui-rtable w-full text-left min-w-[760px]">
           <thead>
             <tr className={theadRow}>
               <th className={thCls}>{t('staff.students.student')}</th>

@@ -43,7 +43,7 @@ const StaffStudents = ({ students = [], loading, onRefresh, onOpenFees }) => {
       />
       <div className="ui-card overflow-hidden">
         <div className={`${tableScroll} max-h-[68vh]`}>
-          <table className="w-full text-left min-w-[760px]">
+          <table className="ui-rtable w-full text-left min-w-[760px]">
             <thead>
               <tr className={theadRow}>
                 <th className={thCls}>{t('staff.students.student')}</th>

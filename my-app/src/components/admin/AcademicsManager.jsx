@@ -126,7 +126,7 @@ const EntityManager = ({ type, items, loading, lookups, reload }) => {
           )}
         </div>
         <div className={`${tableScroll} max-h-[34rem]`}>
-          <table className="w-full text-left min-w-[560px]">
+          <table className="ui-rtable w-full text-left min-w-[560px]">
             <thead>
               <tr className={theadRow}>
                 <th className={thCls}>Name</th>

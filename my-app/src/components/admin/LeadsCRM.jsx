@@ -225,7 +225,7 @@ const LeadsCRM = ({ leads, setLeads, loading, onRefresh }) => {
                         </div>
                         <div className="mt-2.5 space-y-1 text-xs text-gray-600 dark:text-gray-300">
                           <p className="flex items-center gap-1.5 font-semibold"><FiBookOpen className="text-brand-500 shrink-0" />{lead.course || 'N/A'}{lead.batchTiming ? ` · ${lead.batchTiming}` : ''}</p>
-                          <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 hover:text-brand-600"><FiPhone className="text-gray-400 shrink-0" />{lead.phone}</a>
+                          <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 py-2 sm:py-0 hover:text-brand-600"><FiPhone className="text-gray-400 shrink-0" />{lead.phone}</a>
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <StatusSelect lead={lead} busy={busyId === lead._id} onChange={(v) => setStatus(lead, v)} />
@@ -254,7 +254,7 @@ const LeadsCRM = ({ leads, setLeads, loading, onRefresh }) => {
       ) : (
         <div key="list" className="ui-card overflow-hidden animate-fade-up">
           <div className={`${tableScroll} max-h-[70vh]`}>
-            <table className="w-full text-left border-collapse min-w-[1000px]">
+            <table className="ui-rtable w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className={theadRow}>
                   <th className={thCls}>Lead</th>
@@ -284,8 +284,8 @@ const LeadsCRM = ({ leads, setLeads, loading, onRefresh }) => {
                           </div>
                         </td>
                         <td className={`${tdCls} space-y-1`}>
-                          <a href={`tel:${lead.phone}`} className="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2 hover:text-brand-600"><FiPhone className="text-brand-500" /> {lead.phone}</a>
-                          <a href={`mailto:${lead.email}`} className="text-xs text-gray-500 flex items-center gap-2 hover:text-brand-600 break-all"><FiMail className="text-brand-500 shrink-0" /> {lead.email}</a>
+                          <a href={`tel:${lead.phone}`} className="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-2 py-2 sm:py-0 hover:text-brand-600"><FiPhone className="text-brand-500" /> {lead.phone}</a>
+                          <a href={`mailto:${lead.email}`} className="text-xs text-gray-500 flex items-center gap-2 py-2 sm:py-0 hover:text-brand-600 break-all"><FiMail className="text-brand-500 shrink-0" /> {lead.email}</a>
                         </td>
                         <td className={tdCls}>
                           <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{lead.course || 'N/A'}</p>

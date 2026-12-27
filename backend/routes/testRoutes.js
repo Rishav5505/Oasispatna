@@ -540,6 +540,7 @@ router.get('/teacher/:userId', auth, roleAuth('teacher', 'admin'), async (req, r
 router.get('/all', auth, roleAuth('admin'), async (req, res) => {
     try {
         const tests = await OnlineTest.find()
+            .populate('teacherId', 'name')
             .populate('subjectId', 'name')
             .populate('classId', 'name')
             .sort({ createdAt: -1 });

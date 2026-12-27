@@ -9,6 +9,9 @@ export default {
         center: false,
         padding: '0',
       },
+      fontFamily: {
+        sans: ['Outfit', 'system-ui', 'sans-serif'],
+      },
       colors: {
         brand: {
           50: '#fff6ef',

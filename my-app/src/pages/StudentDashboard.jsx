@@ -842,17 +842,6 @@ const StudentDashboard = () => {
       <PerformanceAnalysis studentId={student._id} onData={(d) => setTestBest(Number(d?.overall?.bestPercentage) || 0)} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2"><MarksChart marks={marks} /></div>
-        <DigitalIdCard
-          student={student}
-          profile={profile}
-          user={user}
-          photoUrl={`${config.API_URL.replace('/api', '')}${student.userId?.profilePhoto || student.profilePhoto || profile.profilePhoto}`}
-          onPrint={handlePrintId}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <AttendanceCard
             subjects={subjects}
@@ -863,12 +852,18 @@ const StudentDashboard = () => {
             present={filteredPresent}
             percentage={filteredPercentage}
           />
-          {academicReports}
-        </div>
-        <div className="space-y-6">
-          <FeesCard fees={fees} onReceipt={handleDownloadReceipt} />
           <AnnouncementsCard notices={sortedNotices} onSelect={setSelectedNotice} onViewAll={() => setActiveView('notices')} />
           <MaterialsCard materials={materials} />
+        </div>
+        <div className="space-y-6">
+          <DigitalIdCard
+            student={student}
+            profile={profile}
+            user={user}
+            photoUrl={`${config.API_URL.replace('/api', '')}${student.userId?.profilePhoto || student.profilePhoto || profile.profilePhoto}`}
+            onPrint={handlePrintId}
+          />
+          <FeesCard fees={fees} onReceipt={handleDownloadReceipt} />
         </div>
       </div>
     </div>

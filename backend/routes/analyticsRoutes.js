@@ -15,6 +15,11 @@ const TestResult = require('../models/TestResult');
 const { isObjectId } = require('../utils/access');
 const { getTeacherClassIds } = require('../utils/teacherScope');
 
+// Marks as a percentage of that exam's maximum, so 40/50 counts as 80 and not 40
+const PERCENT = {
+    $multiply: [{ $divide: ['$marks', { $cond: [{ $gt: ['$maxMarks', 0] }, '$maxMarks', 100] }] }, 100]
+};
+
 // Get Academic Insights
 router.get('/insights', auth, roleAuth('admin', 'teacher'), async (req, res) => {
     try {
@@ -23,7 +28,7 @@ router.get('/insights', auth, roleAuth('admin', 'teacher'), async (req, res) => 
             {
                 $group: {
                     _id: "$subjectId",
-                    avgScore: { $avg: "$marks" },
+                    avgScore: { $avg: PERCENT },
                     totalExams: { $sum: 1 }
                 }
             },
@@ -51,7 +56,7 @@ router.get('/insights', auth, roleAuth('admin', 'teacher'), async (req, res) => 
             {
                 $group: {
                     _id: "$studentId",
-                    avgTotal: { $avg: "$marks" }
+                    avgTotal: { $avg: PERCENT }
                 }
             },
             { $sort: { avgTotal: -1 } },
@@ -88,7 +93,7 @@ router.get('/insights', auth, roleAuth('admin', 'teacher'), async (req, res) => 
             {
                 $group: {
                     _id: "$studentId",
-                    avgTotal: { $avg: "$marks" }
+                    avgTotal: { $avg: PERCENT }
                 }
             },
             { $match: { avgTotal: { $lt: 40 } } },

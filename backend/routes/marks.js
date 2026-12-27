@@ -8,6 +8,7 @@ const Attendance = require('../models/Attendance');
 const Class = require('../models/Class');
 const { getAccessibleStudent, getParentUsers, isObjectId } = require('../utils/access');
 const sendSMS = require('../utils/sendSMS');
+const { summarizeMarks } = require('../utils/resultSummary');
 
 const router = express.Router();
 
@@ -152,55 +153,10 @@ router.get('/student-summary/:studentId', auth, async (req, res) => {
 
     const allAttendance = await Attendance.find({ studentId: student._id });
 
-    // Calculate Summary Logic (Simplified for one student)
-    let totalObtained = 0;
-    let totalMax = 0;
-    const subjectsMap = {};
-    const subjectResults = [];
-
-    allMarks.forEach(m => {
-      const subId = m.subjectId?._id?.toString() || m.subjectId?.toString();
-      if (!subId) return;
-
-      if (!subjectsMap[subId]) {
-        subjectsMap[subId] = {
-          subjectId: subId,
-          subjectName: m.subjectId?.name || 'Subject',
-          unit: 0,
-          monthly: 0,
-          final: 0,
-          total: 0
-        };
-        subjectResults.push(subjectsMap[subId]);
-      }
-
-      let examType = m.examId?.type;
-      const examName = (m.examId?.name || '').toLowerCase();
-      if (!examType) {
-        if (examName.includes('unit')) examType = 'unit';
-        else if (examName.includes('monthly')) examType = 'monthly';
-        else if (examName.includes('final')) examType = 'final';
-      }
-
-      if (examType === 'unit') subjectsMap[subId].unit += Number(m.marks || 0);
-      else if (examType === 'monthly') subjectsMap[subId].monthly += Number(m.marks || 0);
-      else if (examType === 'final') subjectsMap[subId].final += Number(m.marks || 0);
-
-      subjectsMap[subId].total += Number(m.marks || 0);
-      totalObtained += Number(m.marks || 0);
-    });
-
-    subjectResults.forEach(() => { totalMax += 100; });
-    const percentage = totalMax > 0 ? ((totalObtained / totalMax) * 100).toFixed(2) : 0;
+    const { subjectResults, totalObtained, totalMax, percentage, conduct } = summarizeMarks(allMarks);
 
     const presentCount = allAttendance.filter(a => a.status === 'present').length;
     const attendPercent = allAttendance.length > 0 ? ((presentCount / allAttendance.length) * 100).toFixed(0) : 0;
-
-    let conduct = 'GOOD';
-    if (percentage >= 85) conduct = 'EXCELLENT';
-    else if (percentage >= 60) conduct = 'VERY GOOD';
-    else if (percentage >= 40) conduct = 'SATISFACTORY';
-    else conduct = 'NEEDS IMPROVEMENT';
 
     res.json({
       studentId: student._id,
@@ -251,80 +207,17 @@ router.get('/class-summary/:classId', auth, roleAuth('admin', 'teacher'), async 
     // 4. Get ALL attendance for these students
     const allAttendance = await Attendance.find({ studentId: { $in: studentIds } });
 
-    console.log(`[ClassSummary] ClassId: ${classId}`);
-    console.log(`[ClassSummary] Found ${students.length} students.`);
-    console.log(`[ClassSummary] Found ${allMarks.length} total marks records for these students.`);
-    if (allMarks.length > 0) {
-      console.log('[ClassSummary] Sample mark:', JSON.stringify(allMarks[0], null, 2));
-    }
-
     // 3. Map marks to students
     const summary = students.map(student => {
       const studentIdStr = student._id.toString();
       const studentMarks = allMarks.filter(m => m.studentId.toString() === studentIdStr);
 
-      let totalObtained = 0;
-      let totalMax = 0;
-
-      // Group marks by subject across exams
-      const subjectsMap = {};
-      const subjectResults = [];
-
-      studentMarks.forEach(m => {
-        const subId = m.subjectId?._id?.toString() || m.subjectId?.toString();
-        if (!subId) return;
-
-        if (!subjectsMap[subId]) {
-          subjectsMap[subId] = {
-            subjectId: subId,
-            subjectName: m.subjectId?.name || 'Subject',
-            unit: 0,
-            monthly: 0,
-            final: 0,
-            total: 0
-          };
-          subjectResults.push(subjectsMap[subId]);
-        }
-
-        // Robust type detection
-        let examType = m.examId?.type;
-        const examName = (m.examId?.name || '').toLowerCase();
-
-        // Fallback to name if type is missing
-        if (!examType) {
-          if (examName.includes('unit')) examType = 'unit';
-          else if (examName.includes('monthly')) examType = 'monthly';
-          else if (examName.includes('final')) examType = 'final';
-        }
-
-        if (examType === 'unit') subjectsMap[subId].unit += Number(m.marks || 0);
-        else if (examType === 'monthly') subjectsMap[subId].monthly += Number(m.marks || 0);
-        else if (examType === 'final') subjectsMap[subId].final += Number(m.marks || 0);
-
-        subjectsMap[subId].total += Number(m.marks || 0);
-        totalObtained += Number(m.marks || 0);
-      });
-
-      console.log(`[ClassSummary] Student: ${student.name}, Marks Count: ${studentMarks.length}, Total Obtained: ${totalObtained}`);
-
-      // Scale totalMax based on number of subjects (Assuming each subject is out of 100 total)
-      subjectResults.forEach(() => {
-        totalMax += 100;
-      });
-
-      const percentage = totalMax > 0 ? ((totalObtained / totalMax) * 100).toFixed(2) : 0;
+      const { subjectResults, totalObtained, totalMax, percentage, conduct } = summarizeMarks(studentMarks);
 
       // Calculate Attendance
       const studentAttend = allAttendance.filter(a => a.studentId.toString() === studentIdStr);
       const presentCount = studentAttend.filter(a => a.status === 'present').length;
       const attendPercent = studentAttend.length > 0 ? ((presentCount / studentAttend.length) * 100).toFixed(0) : 0;
-
-      // Conduct Logic
-      let conduct = 'GOOD';
-      if (percentage >= 85) conduct = 'EXCELLENT';
-      else if (percentage >= 60) conduct = 'VERY GOOD';
-      else if (percentage >= 40) conduct = 'SATISFACTORY';
-      else conduct = 'NEEDS IMPROVEMENT';
 
       return {
         studentId: student._id,

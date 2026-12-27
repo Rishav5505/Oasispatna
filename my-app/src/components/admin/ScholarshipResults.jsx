@@ -26,7 +26,7 @@ export const ScholarshipResults = () => {
       </div>
       <p className="text-sm text-gray-500 dark:text-gray-400">To open a test: Teacher Portal, Online Tests, then turn on &ldquo;Scholarship test&rdquo; on an active test.</p>
       <div className="ui-card overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="ui-rtable w-full min-w-[760px] text-left text-sm">
           <thead><tr className="text-xs text-gray-500 border-b border-gray-100 dark:border-white/5">{['Student', 'Mobile', 'Class', 'Test', 'Score', 'Left the page', 'Date'].map((h) => <th key={h} className="px-5 py-3 font-bold">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-gray-50 dark:divide-white/5 text-gray-700 dark:text-gray-200">
             {(rows || []).map((r) => (
