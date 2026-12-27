@@ -452,7 +452,7 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
                 </div>
 
                 <div class="footer">
-                    <p>OASIS JEE CLASSES | B/61, P.C. Colony, Kankarbagh, Patna</p>
+                    <p>OASIS JEE CLASSES | ${require('../utils/institute').institute().address}</p>
                     <p>Email: <a href="mailto:oasispatna5555@gmail.com">oasispatna5555@gmail.com</a> | Phone: +91 9155555244</p>
                 </div>
             </div>

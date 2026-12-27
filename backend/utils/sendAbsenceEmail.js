@@ -78,7 +78,7 @@ const sendAbsenceEmail = async (emails, data) => {
                 ${portalUrl() ? `<div style="text-align: center; margin-top: 40px;"><a href="${portalUrl()}" style="background: #000; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">Visit Portal</a></div>` : ''}
             </div>
             <div class="footer">
-                <p>OASIS JEE CLASSES | B/61, P.C. Colony, Kankarbagh, Patna</p>
+                <p>OASIS JEE CLASSES | ${require('./institute').institute().address}</p>
                 <p>Email: <a href="mailto:oasispatna5555@gmail.com">oasispatna5555@gmail.com</a> | Phone: +91 9155555244</p>
                 <p style="margin-top: 15px; border-top: 1px solid #333; padding-top: 10px;">This is an automated attendance alert.</p>
             </div>

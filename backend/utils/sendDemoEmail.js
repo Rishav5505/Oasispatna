@@ -105,7 +105,7 @@ const sendDemoEmail = async (email, name, course) => {
                     </div>
                 </div>
                 <div class="footer">
-                    <p class="footer-text">OASIS JEE CLASSES | B/61, P.C. Colony, Kankarbagh, Patna</p>
+                    <p class="footer-text">OASIS JEE CLASSES | ${require('./institute').institute().address}</p>
                     <p class="footer-text">Email: <a href="mailto:oasispatna5555@gmail.com">oasispatna5555@gmail.com</a></p>
                     <p class="footer-text">Phone: +91 9155555244</p>
                     <p style="margin-top: 15px; font-size: 10px;">&copy; 2026 Oasis Jee Classes. All rights reserved.</p>

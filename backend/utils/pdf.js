@@ -2,6 +2,7 @@
 const path = require('path');
 const PDFDocument = require('pdfkit');
 const { portalUrl } = require('./portalUrl');
+const { institute } = require('./institute');
 
 const ASSETS = path.join(__dirname, '..', 'assets');
 const ORANGE = '#f37021';
@@ -29,7 +30,7 @@ function build(title, draw, page = { size: 'A4', margin: LEFT }) {
   });
 }
 
-function header(doc, title, subtitle, { name = 'Oasis JEE Classes', address = 'P.C. Colony, Kankarbagh, Patna' } = {}) {
+function header(doc, title, subtitle, { name, address } = institute()) {
   doc.rect(0, 0, 595, 96).fill(ORANGE);
   doc.rect(0, 96, 595, 4).fill(BLACK);
   doc.image(path.join(ASSETS, 'logo.png'), LEFT, 22, { width: 52 });

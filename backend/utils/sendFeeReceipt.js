@@ -167,7 +167,7 @@ const sendFeeReceipt = async (emails, paymentData) => {
             </div>
 
             <div class="footer">
-                <p>OASIS JEE CLASSES | B/61, P.C. Colony, Kankarbagh, Patna</p>
+                <p>OASIS JEE CLASSES | ${require('./institute').institute().address}</p>
                 <p>Email: <a href="mailto:oasispatna5555@gmail.com">oasispatna5555@gmail.com</a> | Phone: +91 9155555244</p>
                 <p style="margin-top: 15px; border-top: 1px solid #333; padding-top: 10px; font-size: 10px;">This is a computer-generated receipt and does not require a physical signature.</p>
             </div>

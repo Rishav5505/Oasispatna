@@ -2,12 +2,7 @@
 const FeePlan = require('../models/FeePlan');
 const { istDateString } = require('./time');
 const { round2 } = require('./classFees');
-
-const institute = () => ({
-  name: process.env.INSTITUTE_NAME || 'Oasis JEE Classes',
-  address: process.env.INSTITUTE_ADDRESS || 'Union Bank Building, Danapur, Patna - 801503',
-  gstin: process.env.INSTITUTE_GSTIN || '',
-});
+const { institute } = require('./institute');
 
 /** student: with classId, batchId (name) and userId (email phone) populated */
 async function invoiceData(fee, student) {
