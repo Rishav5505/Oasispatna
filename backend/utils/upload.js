@@ -2,6 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const fileStore = require('./fileStore');
 
 const UPLOAD_DIR = path.join(__dirname, '../uploads');
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -37,10 +38,13 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({ storage, fileFilter, limits: { fileSize: MAX_SIZE, files: 1 } });
 
+// Back up freshly uploaded files (see fileStore), then continue
+const persistAll = (files) => Promise.all(files.filter(Boolean).map(f => fileStore.persist(f)));
+
 // Wraps upload.single so multer errors become 400 { message }
 const uploadSingle = (field) => (req, res, next) => {
   upload.single(field)(req, res, (err) => {
-    if (!err) return next();
+    if (!err) return persistAll([req.file]).then(() => next(), next);
     let message = err.message || 'File upload failed';
     if (err.code === 'LIMIT_FILE_SIZE') message = 'File too large. Maximum size is 10 MB';
     else if (err.code === 'LIMIT_UNEXPECTED_FILE') message = `Unexpected file field. Use "${field}"`;
@@ -59,9 +63,10 @@ const removeUpload = (webPath) => {
     const name = path.basename(String(webPath).split('\\').join('/'));
     const full = path.join(UPLOAD_DIR, name);
     if (full.startsWith(UPLOAD_DIR) && fs.existsSync(full)) fs.unlinkSync(full);
+    fileStore.remove(name);
   } catch (e) {
     console.error('Failed to remove upload:', e.message);
   }
 };
 
-module.exports = { upload, uploadSingle, fileUrl, removeUpload, UPLOAD_DIR, MAX_SIZE };
+module.exports = { upload, uploadSingle, persistAll, fileUrl, removeUpload, UPLOAD_DIR, MAX_SIZE };

@@ -101,3 +101,22 @@ export const Ticker = ({ items, duration = 36, reverse = false, className = '', 
     </div>
   </div>
 );
+
+// Writes --p on the element while scrolling: 1 when it enters at the bottom of the screen, 0 from the middle upwards.
+export const ScrollTilt = ({ children, className = '' }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return undefined;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh * 1.2) return;
+      const p = (r.top + r.height / 2 - vh * 0.5) / (vh * 0.6);
+      el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(3));
+    };
+    update();
+    return subscribeScroll(update);
+  }, []);
+  return <div ref={ref} className={className}>{children}</div>;
+};

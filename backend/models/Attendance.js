@@ -8,4 +8,7 @@ const attendanceSchema = new mongoose.Schema({
   subjectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Subject', required: true },
 }, { timestamps: true });
 
+attendanceSchema.index({ studentId: 1, date: -1 });
+attendanceSchema.index({ date: 1, subjectId: 1 });
+
 module.exports = mongoose.model('Attendance', attendanceSchema);

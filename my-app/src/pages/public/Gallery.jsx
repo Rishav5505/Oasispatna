@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { FiArrowLeft, FiArrowRight, FiX } from 'react-icons/fi';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+import AutoDeck from '../../components/home/AutoDeck';
+import { TiltCard } from '../../components/home/fx';
+import { Reveal } from '../../components/ui/Motion';
 
 // Coaching Photos for Gallery
 import coaching1 from '../../assets/474589765_1276841513370808_7764133733018340516_n.jpg';
@@ -19,78 +25,113 @@ import best1 from '../../assets/best.jpg';
 import best2 from '../../assets/best 2.jpg';
 import best3 from '../../assets/best 3.jpg';
 
+const IMAGES = [
+  { img: coaching1, title: "Scholarship Distribution Ceremony", category: "Events" },
+  { img: coaching2, title: "Interactive Classroom Session", category: "Academic" },
+  { img: best1, title: "Top Rankers Celebration", category: "Results" },
+  { img: coaching3, title: "Expert Doubt Solving", category: "Academic" },
+  { img: coaching4, title: "Academic Excellence Awards", category: "Events" },
+  { img: coaching5, title: "Concept Building Workshop", category: "Academic" },
+  { img: best2, title: "Wall of Fame", category: "Results" },
+  { img: coaching6, title: "Student Mentorship Program", category: "Mentorship" },
+  { img: coaching7, title: "Intensive Exam Drill", category: "Academic" },
+  { img: coaching8, title: "Peer Learning Group", category: "Mentorship" },
+  { img: best3, title: "Successful Batch 2024", category: "Results" },
+  { img: coaching9, title: "Modern Campus Life", category: "Facility" },
+  { img: coaching10, title: "Annual Prize Distribution", category: "Events" },
+  { img: coaching11, title: "Achievement Gala", category: "Events" },
+  { img: coaching12, title: "Dream High Session", category: "Mentorship" },
+];
+
+const DECK = [best2, coaching2, coaching5, best3, coaching10];
+const CATEGORIES = ['All', ...new Set(IMAGES.map((i) => i.category))];
+
+const Lightbox = ({ items, index, onMove, onClose }) => {
+  const item = items[index];
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') onMove(-1);
+      if (e.key === 'ArrowRight') onMove(1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, onMove]);
+
+  const btn = 'w-12 h-12 rounded-full bg-white text-ink-950 text-xl flex items-center justify-center hover:bg-brand-500 hover:text-white transition-colors';
+  return (
+    <div className="fixed inset-0 z-[200] bg-ink-950/90 backdrop-blur-sm flex flex-col items-center justify-center gap-5 p-4" role="dialog" aria-modal="true" aria-label={item.title} onClick={onClose}>
+      <figure key={item.title} className="page-modal max-w-5xl" onClick={(e) => e.stopPropagation()}>
+        <img src={item.img} alt={item.title} className="max-h-[70vh] w-auto max-w-full mx-auto rounded-3xl border-2 border-brand-500" />
+        <figcaption className="mt-4 text-center text-white text-lg font-bold">{item.title}</figcaption>
+      </figure>
+      <div className="flex gap-3" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={() => onMove(-1)} className={btn} aria-label="Previous photo"><FiArrowLeft /></button>
+        <button type="button" ref={closeRef} onClick={onClose} className={btn} aria-label="Close"><FiX /></button>
+        <button type="button" onClick={() => onMove(1)} className={btn} aria-label="Next photo"><FiArrowRight /></button>
+      </div>
+    </div>
+  );
+};
+
 const Gallery = () => {
-    const images = [
-        { img: coaching1, title: "Scholarship Distribution Ceremony", category: "Events" },
-        { img: coaching2, title: "Interactive Classroom Session", category: "Academic" },
-        { img: best1, title: "Top Rankers Celebration", category: "Results" },
-        { img: coaching3, title: "Expert Doubt Solving", category: "Academic" },
-        { img: coaching4, title: "Academic Excellence Awards", category: "Events" },
-        { img: coaching5, title: "Concept Building Workshop", category: "Academic" },
-        { img: best2, title: "Wall of Fame", category: "Results" },
-        { img: coaching6, title: "Student Mentorship Program", category: "Mentorship" },
-        { img: coaching7, title: "Intensive Exam Drill", category: "Academic" },
-        { img: coaching8, title: "Peer Learning Group", category: "Mentorship" },
-        { img: best3, title: "Successful Batch 2024", category: "Results" },
-        { img: coaching9, title: "Modern Campus Life", category: "Facility" },
-        { img: coaching10, title: "Annual Prize Distribution", category: "Events" },
-        { img: coaching11, title: "Achievement Gala", category: "Events" },
-        { img: coaching12, title: "Dream High Session", category: "Mentorship" },
-    ];
+  const [category, setCategory] = useState('All');
+  const [open, setOpen] = useState(null);
+  const shown = category === 'All' ? IMAGES : IMAGES.filter((i) => i.category === category);
+  const count = shown.length;
+  const close = useCallback(() => setOpen(null), []);
+  const move = useCallback((d) => setOpen((i) => (i + d + count) % count), [count]);
 
-    return (
-        <div className="min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
-            <Navbar />
+  return (
+    <div className="home-3d min-h-screen bg-[#fffaf5]">
+      <Navbar />
+      <PageHero
+        eyebrow="Visualizing excellence"
+        title="Experience"
+        highlight="Oasis"
+        subtitle="Capturing the journey of excellence, hard work, and celebration at Oasis JEE Classes."
+        visual={<AutoDeck images={DECK} />}
+      />
 
-            {/* Hero Section */}
-            <section className="relative py-20 bg-slate-900 overflow-hidden">
-                <div className="absolute inset-0">
-                    <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-600/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
-                    <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-500/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
-                </div>
-                <div className="container mx-auto px-6 relative z-10 text-center">
-                    <span className="text-orange-600 font-bold uppercase tracking-widest text-[11px] mb-6 block bg-orange-600/10 w-fit mx-auto px-4 py-1.5 rounded-full border border-orange-600/20 animate-fade-in-up">
-                        Visualizing Excellence
-                    </span>
-                    <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight animate-fade-in-up">
-                        Experience <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-400">Oasis</span>
-                    </h1>
-                    <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed animate-fade-in-up font-medium">
-                        Capturing the journey of excellence, hard work, and celebration at Oasis JEE Classes.
-                    </p>
-                </div>
-            </section>
-
-            {/* Gallery Grid */}
-            <section className="py-16 relative -mt-12 z-20">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-                        {images.map((item, index) => (
-                            <div key={index} className="group relative overflow-hidden rounded-[2rem] shadow-2xl aspect-[4/3] cursor-pointer border border-orange-100 bg-white hover:shadow-orange-200/50 transition-all duration-500">
-                                <img
-                                    src={item.img}
-                                    alt={item.title}
-                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/95 via-slate-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6">
-                                    <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                                        <span className="inline-block bg-orange-600/30 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
-                                            {item.category}
-                                        </span>
-                                        <h3 className="text-white text-lg md:text-xl font-bold leading-tight tracking-tight">
-                                            {item.title}
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div className="flex gap-2 overflow-x-auto home-noscroll pb-3 mb-6" role="group" aria-label="Filter photos">
+          {CATEGORIES.map((c) => (
+            <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)}
+              className={`shrink-0 px-5 py-2.5 rounded-full text-sm font-bold transition-colors ${c === category ? 'bg-brand-gradient text-white shadow-brand-soft' : 'bg-white text-ink-900 border border-brand-100 hover:border-brand-400'}`}>
+              {c}
+            </button>
+          ))}
         </div>
-    );
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {shown.map((item, i) => (
+            <Reveal key={`${category}-${item.title}`} delay={(i % 3) * 90}>
+              <TiltCard max={12} className="rounded-3xl">
+                <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo: ${item.title}`} className="group relative block w-full aspect-[4/3] overflow-hidden rounded-3xl shadow-card focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500">
+                  <img src={item.img} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-transparent to-transparent" />
+                  <span className="absolute left-5 right-5 bottom-4 text-left text-white">
+                    <span className="block text-xs font-bold text-brand-300">{item.category}</span>
+                    <span className="block text-lg font-bold leading-tight">{item.title}</span>
+                  </span>
+                </button>
+              </TiltCard>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {open !== null && createPortal(<Lightbox items={shown} index={open} onMove={move} onClose={close} />, document.body)}
+      <Footer />
+    </div>
+  );
 };
 
 export default Gallery;

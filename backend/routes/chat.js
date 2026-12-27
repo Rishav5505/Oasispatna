@@ -10,6 +10,7 @@ const Teacher = require('../models/Teacher');
 const auth = require('../middleware/auth');
 const { isObjectId, sameId } = require('../utils/access');
 const { uploadSingle, fileUrl, removeUpload } = require('../utils/upload');
+const { signDeep } = require('../utils/fileAccess');
 const { notifyUser } = require('../utils/notify');
 const { rateLimit } = require('../utils/rateLimit');
 
@@ -285,7 +286,7 @@ router.post('/conversations/:id/messages', auth, sendLimiter, uploadSingle('atta
       { $set: { lastMessage: preview, lastMessageAt: message.createdAt, [`unread.${req.user.id}`]: 0 }, $inc: { [`unread.${otherId}`]: 1 } }
     );
 
-    if (req.io && otherId) req.io.to(String(otherId)).emit('chat:message', { conversationId: conv._id, message });
+    if (req.io && otherId) req.io.to(String(otherId)).emit('chat:message', signDeep({ conversationId: conv._id, message }));
 
     const sender = await User.findById(req.user.id).select('name');
     notifyUser(req.io, otherId, {

@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['favicon.png'],
       manifest: {
         name: 'Oasis JEE Classes',
         short_name: 'Oasis',
@@ -31,16 +31,19 @@ export default defineConfig({
             type: 'image/png'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'pwa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'maskable'
           }
         ]
       },
       workbox: {
         // Web Push handlers (push + notificationclick) live in public/push-sw.js
         importScripts: ['push-sw.js'],
+        // The 3D scene is decoration; fetch it only when it is shown
+        globIgnores: ['**/AtomScene-*.js', '**/WaveScene-*.js', '**/ObjectScene-*.js', '**/runScene-*.js'],
+        navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml)$/],
         // Dashboards are large; keep them precacheable for offline/PWA use
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       },

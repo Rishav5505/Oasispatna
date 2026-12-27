@@ -24,7 +24,7 @@ const NUMERIC_TOLERANCE = 0.01;
 const SUBMIT_GRACE_MS = 2 * 60 * 1000; // allow late network submissions up to 2 min after endTime
 
 const EDITABLE_FIELDS = ['title', 'description', 'questionPaperUrl', 'subjectId', 'classId', 'batchId', 'questions',
-    'duration', 'totalMarks', 'passingMarks', 'negativeMarks', 'startTime', 'endTime', 'status', 'isMock', 'sections', 'pattern'];
+    'duration', 'totalMarks', 'passingMarks', 'negativeMarks', 'startTime', 'endTime', 'status', 'isMock', 'isScholarship', 'sections', 'pattern'];
 
 // JEE Main pattern: 3 sections x (20 MCQ +4/-1 + 5 numerical +4/0), 180 min
 const JEE_MAIN = {
@@ -129,6 +129,7 @@ const percentage = (score, total) => (total > 0 ? Math.round((score / total) * 1
 
 // Notify students of the test's class (and batch, if set)
 async function notifyStudentsOfTest(req, test) {
+    if (test.isScholarship) return; // public test, not part of the class's list
     const query = { classId: test.classId };
     if (test.batchId) query.batchId = test.batchId;
     const students = await Student.find(query).select('userId');
@@ -154,6 +155,7 @@ router.get('/student/:studentId', auth, async (req, res) => {
         const tests = await OnlineTest.find({
             $and: [
                 classScopeFilter(student),
+                { isScholarship: { $ne: true } },
                 // Active tests, plus completed tests the student already attempted (to view results)
                 { $or: [{ status: 'active' }, { status: 'completed', _id: { $in: attemptedIds } }] }
             ]
@@ -333,6 +335,7 @@ router.post('/submit', auth, async (req, res) => {
 
         score = Math.round(score * 100) / 100;
         const timeTaken = Number(req.body.timeTaken);
+        const tabSwitches = Math.min(999, Math.max(0, Math.round(Number(req.body.tabSwitches) || 0)));
 
         const result = new TestResult({
             testId: test._id,
@@ -345,10 +348,17 @@ router.post('/submit', auth, async (req, res) => {
             unattempted,
             sectionScores,
             xpEarned,
+            tabSwitches,
             timeTaken: Number.isFinite(timeTaken) && timeTaken >= 0 ? Math.round(timeTaken) : undefined
         });
 
-        await result.save();
+        try {
+            await result.save();
+        } catch (e) {
+            // A second submit slipped in at the same moment
+            if (e.code === 11000) return res.status(400).json({ message: 'You have already submitted this test' });
+            throw e;
+        }
 
         // Percentile among all submissions so far (stored as a snapshot; reads recompute it live)
         const allScores = (await TestResult.find({ testId: test._id }).select('score')).map(r => r.score);

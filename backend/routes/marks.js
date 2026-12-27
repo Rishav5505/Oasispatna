@@ -6,7 +6,8 @@ const auth = require('../middleware/auth');
 const roleAuth = require('../middleware/roleAuth');
 const Attendance = require('../models/Attendance');
 const Class = require('../models/Class');
-const { getAccessibleStudent, isObjectId } = require('../utils/access');
+const { getAccessibleStudent, getParentUsers, isObjectId } = require('../utils/access');
+const sendSMS = require('../utils/sendSMS');
 
 const router = express.Router();
 
@@ -456,8 +457,6 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
     // Notify all students in the class
     const students = await Student.find({ classId: req.params.classId }).populate('userId', 'email name');
     const Notification = require('../models/Notification');
-    const User = require('../models/User');
-
     const notifications = students.map(student => ({
       recipient: student.userId,
       title: 'Final Results Published! 🏆',
@@ -496,7 +495,10 @@ router.post('/publish-overall/:classId', auth, roleAuth('admin'), async (req, re
       if (student.userId?.email) recipientEmails.push(student.userId.email);
 
       // Find parent email
-      const parents = await User.find({ role: 'parent', studentId: student._id });
+      const parents = await getParentUsers(student);
+      parents.forEach(p => {
+        if (p.phone) sendSMS(p.phone, `Oasis JEE Classes: The final report card of ${student.name} (${classRecord.name}) is published. Check the Parent Portal.`);
+      });
       parents.forEach(p => {
         if (p.email && !recipientEmails.includes(p.email)) recipientEmails.push(p.email);
       });

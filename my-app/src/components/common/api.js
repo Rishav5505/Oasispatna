@@ -5,7 +5,7 @@ export const API = config.API_URL;
 export const SOCKET_URL = config.SOCKET_URL || config.API_URL.replace(/\/api\/?$/, '');
 
 export const getToken = () => {
-  try { return sessionStorage.getItem('token'); } catch { return null; }
+  try { return localStorage.getItem('token'); } catch { return null; }
 };
 
 export const authHeaders = () => {

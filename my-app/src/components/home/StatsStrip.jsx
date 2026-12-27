@@ -6,10 +6,10 @@ import { AnimatedNumber, Reveal } from '../ui/Motion';
 import { useInView } from '../ui/motionUtils';
 
 const STATS = [
-  { value: 15, suffix: '+', label: 'Years Experience', icon: FiAward, emoji: '🏛️' },
-  { value: 500, suffix: '+', label: 'JEE Selections', icon: FiUsers, emoji: '🎯' },
-  { value: 1000, suffix: '+', label: 'Student Success', icon: FiCheckCircle, emoji: '🚀' },
-  { value: 100, suffix: '%', label: 'Doubt Clearing', icon: FiActivity, emoji: '💡' },
+  { value: 15, suffix: '+', label: 'Years Experience', icon: FiAward },
+  { value: 500, suffix: '+', label: 'JEE Selections', icon: FiUsers },
+  { value: 1000, suffix: '+', label: 'Student Success', icon: FiCheckCircle },
+  { value: 100, suffix: '%', label: 'Doubt Clearing', icon: FiActivity },
 ];
 
 const R = 26;
@@ -53,9 +53,9 @@ const StatsStrip = () => {
       </svg>
 
       <div className="-mt-20 md:-mt-24 px-4 sm:px-6">
-        <div ref={ref} className="max-w-6xl mx-auto rounded-[1.75rem] bg-white p-2 sm:p-3 shadow-card-hover ring-1 ring-black/5">
+        <div ref={ref} className="max-w-7xl mx-auto rounded-[1.75rem] bg-white p-2 sm:p-3 shadow-card-hover ring-1 ring-black/5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-gray-100 rounded-2xl overflow-hidden">
-            {STATS.map(({ value, suffix, label, icon, emoji }, i) => (
+            {STATS.map(({ value, suffix, label, icon }, i) => (
               <div key={label} className="group relative flex flex-col sm:flex-row items-center gap-3 sm:gap-4 p-4 md:p-6 text-center sm:text-left bg-white hover:bg-brand-50/60 transition-colors">
                 <RingIcon icon={icon} active={inView} delay={i * 150} />
                 <div>
@@ -64,7 +64,6 @@ const StatsStrip = () => {
                   </p>
                   <p className="mt-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-gray-500">{label}</p>
                 </div>
-                <span className="absolute top-2 right-3 text-base opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all" aria-hidden="true">{emoji}</span>
               </div>
             ))}
           </div>
@@ -72,7 +71,7 @@ const StatsStrip = () => {
       </div>
 
       {/* Portal shortcuts */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-12 pb-12 md:pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 md:pb-12">
         <div className="flex items-center justify-center gap-3 mb-5">
           <span className="h-px w-8 bg-gray-200" />
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400">Already with us? Jump into your portal</span>
@@ -83,7 +82,7 @@ const StatsStrip = () => {
             <Reveal key={role} delay={i * 70}>
               <Link
                 to={`/login?role=${role}`}
-                className="group h-full flex items-center gap-3 p-3 md:p-4 rounded-2xl bg-white border border-gray-100 shadow-card hover:shadow-brand-soft hover:border-brand-200 hover:-translate-y-1 transition-all duration-300"
+                className="group h-full flex items-center gap-3 p-3 md:p-4 rounded-2xl home-key bg-white border border-gray-100"
               >
                 <div className="shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg group-hover:bg-brand-gradient group-hover:text-white group-hover:-rotate-6 transition-all duration-300">
                   <Ico as={icon} />

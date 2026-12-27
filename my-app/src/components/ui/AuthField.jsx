@@ -1,3 +1,6 @@
+import '../home/home.css';
+import Atom3D from '../three/Atom3D';
+import Wave3D from '../three/Wave3D';
 import React, { useState } from 'react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 
@@ -51,7 +54,9 @@ export const AuthShell = ({ children }) => (
         backgroundSize: '40px 40px',
       }}
     />
-    <div className="relative w-full max-w-md animate-fade-in-up">{children}</div>
+    <Wave3D className="absolute inset-x-0 bottom-0 h-[55%] opacity-60" />
+    <Atom3D className="absolute inset-0 opacity-70" />
+    <div className="relative w-full max-w-md page-modal">{children}</div>
   </div>
 );
 

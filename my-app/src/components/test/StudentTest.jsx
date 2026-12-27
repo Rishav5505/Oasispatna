@@ -22,6 +22,31 @@ const sectionsOf = (test) => {
         .filter(s => s.indexes.length > 0);
 };
 
+const shuffled = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
+
+// Each student gets the questions in a different order (inside their section). Answers are sent by
+// question id, so marking is unaffected. PDF papers keep the printed order.
+const shuffleQuestions = (test) => {
+    const qs = test.questions || [];
+    if (test.questionPaperUrl || qs.length < 2) return test;
+    const order = [];
+    const sections = [];
+    sectionsOf(test).forEach(sec => {
+        const picked = shuffled(sec.indexes.filter(i => !order.includes(i)));
+        sections.push({ name: sec.name, questionIndexes: picked.map((_, k) => order.length + k) });
+        order.push(...picked);
+    });
+    order.push(...shuffled(qs.map((_, i) => i).filter(i => !order.includes(i))));
+    return { ...test, questions: order.map(i => qs[i]), sections };
+};
+
 const isNumerical = (q) => q?.type === 'numerical';
 
 const hasAnswer = (a) => a && (
@@ -79,6 +104,7 @@ const StudentTest = ({ studentId, onXpChange }) => {
     const answersRef = useRef(answers);
     const startedAtRef = useRef(null);
     const submittingRef = useRef(false);
+    const tabSwitchesRef = useRef(0);
     useEffect(() => { answersRef.current = answers; }, [answers]);
 
     const fetchTests = useCallback(async () => {
@@ -144,7 +170,8 @@ const StudentTest = ({ studentId, onXpChange }) => {
                 studentId,
                 testId: test._id,
                 answers: payloadAnswers,
-                timeTaken
+                timeTaken,
+                tabSwitches: tabSwitchesRef.current
             }, { headers: authHeaders() });
 
             setActiveTest(null);
@@ -204,10 +231,23 @@ const StudentTest = ({ studentId, onXpChange }) => {
         return () => clearInterval(timer);
     }, [activeTest]);
 
+    // Count how often the student leaves the test page
+    useEffect(() => {
+        if (!activeTest) return undefined;
+        const onVisibility = () => {
+            if (!document.hidden) return;
+            tabSwitchesRef.current += 1;
+            toast.error(tr('student.test.stayWarning'), { id: 'stay-on-test', duration: 6000 });
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => document.removeEventListener('visibilitychange', onVisibility);
+    }, [activeTest, tr]);
+
     const handleStartTest = (test) => {
         startedAtRef.current = Date.now();
+        tabSwitchesRef.current = 0;
         setBriefingTest(null);
-        setActiveTest(test);
+        setActiveTest(shuffleQuestions(test));
         setTimeLeft(test.duration * 60);
         setCurrentQuestionIndex(0);
         setAnswers([]);
@@ -404,6 +444,8 @@ const StudentTest = ({ studentId, onXpChange }) => {
                         <li className="flex gap-3"><FiInfo className="text-brand-500 mt-0.5 shrink-0" /> The timer starts as soon as you begin and the test auto-submits when time runs out.</li>
                         <li className="flex gap-3"><FiInfo className="text-brand-500 mt-0.5 shrink-0" /> Use &ldquo;Mark for review&rdquo; to flag questions you want to revisit.</li>
                         <li className="flex gap-3"><FiInfo className="text-brand-500 mt-0.5 shrink-0" /> You can attempt this test only once.</li>
+                        {!t.questionPaperUrl && <li className="flex gap-3"><FiInfo className="text-brand-500 mt-0.5 shrink-0" /> {tr('student.test.shuffleRule')}</li>}
+                        <li className="flex gap-3"><FiAlertCircle className="text-brand-500 mt-0.5 shrink-0" /> {tr('student.test.stayRule')}</li>
                     </ul>
 
                     <button onClick={() => handleStartTest(t)} className="ui-btn-primary w-full !py-4 text-base">

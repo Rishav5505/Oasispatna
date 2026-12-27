@@ -2,44 +2,50 @@ import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import config from '../config';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(sessionStorage.getItem('token'));
+  const [token, setToken] = useState(localStorage.getItem('token'));
   const [mustChangePassword, setMustChangePassword] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(token));
 
   useEffect(() => {
-    const token = sessionStorage.getItem('token');
-    if (token) {
-      setToken(token);
+    const token = localStorage.getItem('token');
+    if (!token) return undefined;
+    let retry;
+    const loadUser = () => {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       // Fetch user info
       axios.get(`${config.API_URL}/auth/me`)
         .then(res => {
-          console.log('User data loaded from session:', res.data);
           // Ensure we safeguard strictly against missing id by mapping _id
           const userData = { ...res.data, id: res.data._id };
           setUser(userData);
           setMustChangePassword(res.data.mustChangePassword || false);
+          setLoading(false);
         })
         .catch(err => {
           console.error('Error fetching user:', err);
-          sessionStorage.removeItem('token');
+          // Server waking up or no internet: keep the login and try again
+          if (![401, 403, 404].includes(err.response?.status)) {
+            retry = setTimeout(loadUser, 4000);
+            return;
+          }
+          localStorage.removeItem('token');
+          delete axios.defaults.headers.common['Authorization'];
           setToken(null);
-        })
-        .finally(() => {
           setLoading(false);
         });
-    } else {
-      setLoading(false);
-    }
+    };
+    loadUser();
+    return () => clearTimeout(retry);
   }, []);
 
   const login = async (email, password, selectedRole) => {
     const res = await axios.post(`${config.API_URL}/auth/login`, { email, password });
-    const { token: receivedToken, role, id, mustChangePassword: mcp, profilePhoto } = res.data;
+    const { token: receivedToken, role, id, mustChangePassword: mcp } = res.data;
 
     // Validate that the user's role matches the selected portal role
     if (selectedRole && role !== selectedRole) {
@@ -47,12 +53,11 @@ export const AuthProvider = ({ children }) => {
     }
 
     setToken(receivedToken);
-    sessionStorage.setItem('token', receivedToken);
+    localStorage.setItem('token', receivedToken);
     axios.defaults.headers.common['Authorization'] = `Bearer ${receivedToken}`;
 
     // Construct user object carefully to match what /me returns
     const userData = { ...res.data, id: id, _id: id };
-    console.log('User logged in:', userData);
     setUser(userData);
     setMustChangePassword(mcp || false);
   };
@@ -61,7 +66,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     setMustChangePassword(false);
-    sessionStorage.removeItem('token');
+    localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];
   };
 

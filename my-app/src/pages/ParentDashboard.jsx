@@ -122,7 +122,7 @@ const ParentDashboard = () => {
     // Real-time notifications (server verifies the JWT sent on 'join')
     useEffect(() => {
         if (!user?.id) return undefined;
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return undefined;
         const socket = io(config.SOCKET_URL || config.API_URL.replace('/api', ''), { auth: { token } });
         socket.on('connect', () => { socket.emit('join', token); setSocket(socket); });
@@ -156,7 +156,7 @@ const ParentDashboard = () => {
     }, [selectedChild]);
 
     const fetchProfile = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         try {
@@ -183,7 +183,7 @@ const ParentDashboard = () => {
     const handleQuickPhotoUpload = async () => {
         if (!photoFile) return;
         setUploadingPhoto(true);
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         const formData = new FormData();
         formData.append('profilePhoto', photoFile);
         formData.append('name', editForm.name);
@@ -215,7 +215,7 @@ const ParentDashboard = () => {
     };
 
     const fetchChildren = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('children', true);
@@ -240,7 +240,7 @@ const ParentDashboard = () => {
     };
 
     const fetchAttendance = async (id) => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('attendance', true);
@@ -257,7 +257,7 @@ const ParentDashboard = () => {
     };
 
     const fetchMarks = async (id) => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('marks', true);
@@ -278,7 +278,7 @@ const ParentDashboard = () => {
     };
 
     const fetchFees = async (id) => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('fees', true);
@@ -295,7 +295,7 @@ const ParentDashboard = () => {
     };
 
     const fetchOnlineTestResults = async (id) => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('tests', true);
@@ -312,7 +312,7 @@ const ParentDashboard = () => {
     };
 
     const fetchTestAnalysis = async (id) => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('analysis', true);
@@ -330,7 +330,7 @@ const ParentDashboard = () => {
     };
 
     const fetchMaterials = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('materials', true);
@@ -346,7 +346,7 @@ const ParentDashboard = () => {
     };
 
     const fetchNotices = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         setLoadingFor('notices', true);
@@ -362,7 +362,7 @@ const ParentDashboard = () => {
     };
 
     const fetchNotifications = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         try {
@@ -383,7 +383,7 @@ const ParentDashboard = () => {
         e.preventDefault();
         if (!paymentAmount || Number(paymentAmount) <= 0) return notify('Please enter a valid amount');
 
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         const headers = { Authorization: `Bearer ${token}` };
 
         if (paymentMethod === 'Razorpay') {
@@ -494,7 +494,7 @@ const ParentDashboard = () => {
     };
 
     const handleMarkAllRead = async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         try {
             await axios.patch(`${config.API_URL}/notifications/read-all`, {}, {

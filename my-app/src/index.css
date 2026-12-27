@@ -349,7 +349,7 @@
            hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-white/5;
   }
   .ui-nav-item-active {
-    @apply text-white bg-brand-gradient shadow-brand-soft hover:text-white hover:bg-brand-gradient;
+    @apply text-white dark:text-white bg-brand-gradient shadow-brand-soft hover:text-white hover:bg-brand-gradient;
   }
 }
 
@@ -379,4 +379,25 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- 3D layer (same brand colours) ---------- */
+.tilt-3d { transform-style: preserve-3d; transition: transform 0.25s ease-out, box-shadow 0.3s ease; }
+.tilt-3d .tilt-pop { transform: translateZ(34px); }
+.cube-3d-stage { width: 84px; height: 84px; perspective: 520px; }
+.cube-3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: cube-3d-spin 16s linear infinite; }
+.cube-3d span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 800; color: #fff; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.cube-3d span:nth-child(1) { transform: rotateY(0deg) translateZ(42px); }
+.cube-3d span:nth-child(2) { transform: rotateY(90deg) translateZ(42px); }
+.cube-3d span:nth-child(3) { transform: rotateY(180deg) translateZ(42px); }
+.cube-3d span:nth-child(4) { transform: rotateY(270deg) translateZ(42px); }
+.cube-3d span:nth-child(5) { transform: rotateX(90deg) translateZ(42px); }
+.cube-3d span:nth-child(6) { transform: rotateX(-90deg) translateZ(42px); }
+@keyframes cube-3d-spin {
+  from { transform: rotateX(-22deg) rotateY(0deg); }
+  to { transform: rotateX(-22deg) rotateY(360deg); }
 }

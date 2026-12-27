@@ -4,7 +4,7 @@ import config from '../../config';
 export const API_ORIGIN = config.API_URL.replace(/\/api\/?$/, '');
 
 export const authHeaders = () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

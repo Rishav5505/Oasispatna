@@ -5,6 +5,7 @@ const roleAuth = require('../middleware/roleAuth');
 const sendDemoEmail = require('../utils/sendDemoEmail');
 const { rateLimit } = require('../utils/rateLimit');
 const { isObjectId } = require('../utils/access');
+const { announceLead } = require('../utils/leads');
 
 const router = express.Router();
 
@@ -39,11 +40,8 @@ router.post('/', leadLimiter, async (req, res) => {
     }
 
     // Emit socket event for real-time update in Admin Dashboard
-    if (req.io) {
-      req.io.emit('new-lead', lead);
-    }
+    announceLead(req.io, lead);
 
-    console.log('New lead submitted:', { name, email, course, batchTiming });
     res.json({ message: 'Thank you! Your demo class is booked. We will contact you soon.', success: true });
   } catch (err) {
     console.error('Error submitting lead:', err);

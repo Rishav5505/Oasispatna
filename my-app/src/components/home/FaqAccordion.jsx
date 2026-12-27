@@ -18,7 +18,7 @@ const FaqItem = ({ q, a, open, onToggle, id, index }) => (
       onClick={onToggle}
       aria-expanded={open}
       aria-controls={`${id}-panel`}
-      className="w-full flex items-center justify-between gap-4 px-5 md:px-6 py-5 text-left rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      className="w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 text-left rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
     >
       <span className="flex items-start gap-3">
         <span className={`shrink-0 mt-0.5 text-xs font-black tabular-nums ${open ? 'text-brand-500' : 'text-gray-300'}`}>{String(index + 1).padStart(2, '0')}</span>
@@ -43,27 +43,16 @@ const FaqItem = ({ q, a, open, onToggle, id, index }) => (
 const FaqAccordion = () => {
   const [openIdx, setOpenIdx] = useState(0);
   return (
-    <section className="py-14 md:py-20 w-full bg-[#fffaf5] relative overflow-hidden">
+    <section className="py-12 md:py-16 w-full bg-[#fffaf5] relative overflow-hidden">
       <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-brand-200/40 blur-3xl pointer-events-none" />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-28">
-          <SectionHeading align="left" className="!mb-6" eyebrow="Got Questions?" title="Sawal aapke," highlight="Jawab hamare" />
-          {/* Chat-bubble character */}
-          <Reveal className="hidden sm:block space-y-3 max-w-sm">
-            <div className="flex items-end gap-2">
-              <span className="shrink-0 w-9 h-9 rounded-full bg-ink-950 text-white flex items-center justify-center text-lg" aria-hidden="true">🧑‍🎓</span>
-              <p className="px-4 py-2.5 rounded-2xl rounded-bl-md bg-white shadow-card text-sm font-semibold text-gray-700">Sir, scholarship milegi kya? 🥺</p>
-            </div>
-            <div className="flex items-end gap-2 justify-end">
-              <p className="px-4 py-2.5 rounded-2xl rounded-br-md bg-brand-gradient text-white shadow-brand-soft text-sm font-semibold">Haan bilkul — up to 100%! 💯</p>
-              <span className="shrink-0 w-9 h-9 rounded-full bg-white border border-brand-100 flex items-center justify-center text-lg" aria-hidden="true">👨‍🏫</span>
-            </div>
-          </Reveal>
+          <SectionHeading align="left" className="!mb-0" eyebrow="Got Questions?" title="Sawal aapke," highlight={'Jawab\u00a0hamare'} />
           <a
             href="https://wa.me/919905424369"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-ink-900 hover:text-brand-600 group"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:text-brand-700 group"
           >
             Still have a question? Ask us on WhatsApp <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
           </a>

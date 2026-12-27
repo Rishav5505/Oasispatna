@@ -3,13 +3,15 @@ import Ico from './Ico';
 import { Link } from 'react-router-dom';
 import { FiCheckCircle, FiUsers, FiBell, FiPieChart, FiDownload, FiCreditCard, FiArrowRight, FiFileText } from 'react-icons/fi';
 import SectionHeading from './SectionHeading';
-import { Wave } from './fx';
+import { ScrollTilt, Wave } from './fx';
 import { prefersReducedMotion } from '../ui/motionUtils';
 
 /* Decorative, number-free product mockups */
 const MockFrame = ({ title, children }) => (
-  <div className="relative">
+  <div className="home-screen relative">
     <div className="absolute -inset-4 md:-inset-6 rounded-[2rem] bg-brand-gradient opacity-15 blur-2xl" />
+    <span className="home-screen-back" style={{ '--z': '-90px' }} aria-hidden="true" />
+    <span className="home-screen-back" style={{ '--z': '-45px' }} aria-hidden="true" />
     <div className="relative ui-card overflow-hidden">
       <div className="flex items-center gap-1.5 px-4 py-3 border-b border-gray-100 dark:border-white/5 bg-gray-50/80 dark:bg-white/5">
         <span className="w-2.5 h-2.5 rounded-full bg-gray-300" />
@@ -31,7 +33,7 @@ const AttendanceMock = () => (
             <span className="w-9 h-9 rounded-full bg-brand-gradient text-white text-sm font-bold flex items-center justify-center">{s[0]}</span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{s}</p>
-              <div className="ui-skeleton !animate-none h-2 w-20 mt-1.5" />
+              <p className="text-xs text-gray-500">Period {i + 1}</p>
             </div>
           </div>
           <span className={`ui-badge ${i === 2 ? 'bg-brand-50 text-brand-600' : 'bg-green-50 text-green-700'}`}>{i === 2 ? 'Upcoming' : 'Present'}</span>
@@ -47,21 +49,16 @@ const AttendanceMock = () => (
 
 const AnalyticsMock = () => (
   <MockFrame title="Parent Dashboard · Progress">
-    <div className="flex items-end gap-2 md:gap-3 h-40">
+    <div className="relative flex items-end gap-4 md:gap-5 h-44 pr-3 pt-4 border-b-2 border-brand-100">
       {[40, 55, 48, 68, 62, 80, 92].map((h, i) => (
-        <div key={i} className="flex-1 h-full flex items-end">
-          <div
-            className={`w-full rounded-t-lg ${i === 6 ? 'bg-brand-gradient shadow-brand-soft' : 'bg-brand-100 dark:bg-brand-500/20'}`}
-            style={{ height: `${h}%` }}
-          />
-        </div>
+        <span key={i} className={`home-bar ${i === 6 ? 'is-top' : ''}`} style={{ height: `${h}%`, '--i': i }} />
       ))}
     </div>
     <div className="mt-4 grid grid-cols-3 gap-2">
-      {['Attendance', 'Tests', 'Fees'].map((l) => (
+      {[['Attendance', 'Regular'], ['Tests', 'Improving'], ['Fees', 'Paid']].map(([l, v]) => (
         <div key={l} className="p-2.5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
           <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{l}</p>
-          <div className="ui-skeleton !animate-none h-2 w-10 mx-auto mt-2" />
+          <p className="mt-0.5 text-sm font-bold text-gray-900">{v}</p>
         </div>
       ))}
     </div>
@@ -90,7 +87,7 @@ const ROWS = [
   {
     mock: AttendanceMock,
     kicker: 'Never miss a class',
-    emoji: '📍',
+    icon: FiBell,
     heading: 'Attendance & alerts, in real time',
     features: [
       { title: 'Real-Time Attendance', desc: 'Track student attendance instantly with automated SMS alerts to parents', icon: FiCheckCircle },
@@ -100,7 +97,7 @@ const ROWS = [
   {
     mock: AnalyticsMock,
     kicker: 'Total transparency',
-    emoji: '📊',
+    icon: FiPieChart,
     heading: 'Parents see the full picture',
     features: [
       { title: 'Parent Dashboard', desc: 'Complete visibility into performance, attendance, fees, and progress reports', icon: FiUsers },
@@ -110,7 +107,7 @@ const ROWS = [
   {
     mock: ResourcesMock,
     kicker: 'Learn anywhere',
-    emoji: '📚',
+    icon: FiFileText,
     heading: 'Resources & fees, one tap away',
     features: [
       { title: 'Online Study Material', desc: 'Access notes, practice papers, and resources anytime from student portal', icon: FiDownload },
@@ -139,14 +136,14 @@ const ErpShowcase = () => {
       <div className="absolute bottom-0 -right-32 w-96 h-96 rounded-full bg-brand-700/20 blur-[110px] pointer-events-none" />
       <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10">
         <SectionHeading
           dark
           align="left"
-          className="!mb-8 md:!mb-12"
+          className="!mb-7 md:!mb-9"
           eyebrow="Smart ERP System"
-          title="Technology-driven coaching for"
-          highlight="modern learning"
+          title="See every class,"
+          highlight={'test\u00a0and\u00a0fee'}
           subtitle="Every student, parent and teacher gets their own portal — built right into Oasis."
           action={
             <Link to="/login?role=parent" className="home-shine self-start md:self-auto inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-ink-950 font-bold text-sm hover:bg-brand-500 hover:text-white transition-colors group">
@@ -157,7 +154,7 @@ const ErpShowcase = () => {
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-5 space-y-3" role="tablist" aria-label="ERP features" onMouseEnter={() => setPaused(true)}>
-            {ROWS.map(({ kicker, heading, emoji }, i) => {
+            {ROWS.map(({ kicker, heading, icon }, i) => {
               const on = i === active;
               return (
                 <button
@@ -171,7 +168,7 @@ const ErpShowcase = () => {
                   }`}
                 >
                   <div className="flex items-center gap-4">
-                    <span className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all ${on ? 'bg-brand-gradient scale-110 rotate-6' : 'bg-white/10'}`} aria-hidden="true">{emoji}</span>
+                    <span className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-all ${on ? 'bg-brand-gradient text-white' : 'bg-white/10 text-brand-300'}`} aria-hidden="true"><Ico as={icon} /></span>
                     <div className="min-w-0">
                       <p className={`text-[11px] font-bold uppercase tracking-[0.18em] ${on ? 'text-brand-300' : 'text-white/50'}`}>{kicker}</p>
                       <p className="font-extrabold text-base md:text-lg leading-snug">{heading}</p>
@@ -196,14 +193,17 @@ const ErpShowcase = () => {
             })}
           </div>
 
-          <div className="lg:col-span-7">
-            <div key={active} className="animate-fade-up">
+          <ScrollTilt className="home-screen-stage lg:col-span-7">
+            <div key={active} className="home-screen-in">
               <Ico as={row.mock} />
+              {row.features.map(({ title, icon }, i) => (
+                <span key={title} className={`home-screen-chip ${i ? 'is-low' : 'is-high'}`} aria-hidden="true"><Ico as={icon} /></span>
+              ))}
             </div>
-          </div>
+          </ScrollTilt>
         </div>
       </div>
-      <Wave fill="#fffaf5" className="relative z-10 -mb-px" />
+      <Wave fill="#ffffff" className="relative z-10 -mb-px" />
     </section>
   );
 };

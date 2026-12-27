@@ -1,6 +1,8 @@
 // SMS / WhatsApp via Twilio REST API (uses Node's global fetch; no SDK needed).
 // Configure TWILIO_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE (E.164, e.g. +14155550123).
 // Set TWILIO_WHATSAPP=true to send via WhatsApp (TWILIO_PHONE must be a WhatsApp-enabled sender).
+// WhatsApp only delivers free text within 24h of the parent's last message. For alerts, set TWILIO_WA_TEMPLATE_SID to
+// an approved template whose single variable {{1}} is the message.
 // If not configured (missing or placeholder values) this silently no-ops.
 
 const isReal = (v) => typeof v === 'string' && v.trim().length > 0 && !/^your[_-]/i.test(v.trim()) && !/placeholder|changeme|xxxx/i.test(v);
@@ -33,7 +35,11 @@ const sendSMS = async (to, message) => {
     if (whatsapp && !from.startsWith('whatsapp:')) from = `whatsapp:${from}`;
     const toAddr = whatsapp ? `whatsapp:${number}` : number;
 
-    const body = new URLSearchParams({ To: toAddr, From: from, Body: String(message).slice(0, 1500) });
+    const text = String(message).slice(0, 1500);
+    const template = whatsapp && isReal(process.env.TWILIO_WA_TEMPLATE_SID) ? process.env.TWILIO_WA_TEMPLATE_SID.trim() : null;
+    const body = new URLSearchParams(template
+      ? { To: toAddr, From: from, ContentSid: template, ContentVariables: JSON.stringify({ 1: text.replace(/\s+/g, ' ') }) }
+      : { To: toAddr, From: from, Body: text });
     const resp = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`, {
       method: 'POST',
       headers: {
@@ -45,9 +51,9 @@ const sendSMS = async (to, message) => {
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
       console.error(`Twilio ${whatsapp ? 'WhatsApp' : 'SMS'} failed (${resp.status}):`, data.message || 'unknown error');
-      return { ok: false };
+      return { ok: false, error: data.message };
     }
-    console.log(`${whatsapp ? 'WhatsApp' : 'SMS'} sent to ${number}. SID: ${data.sid}`);
+    console.log(`${whatsapp ? 'WhatsApp' : 'SMS'} sent. SID: ${data.sid}`);
     return { ok: true, sid: data.sid };
   } catch (err) {
     console.error('sendSMS error:', err.message);
@@ -56,4 +62,6 @@ const sendSMS = async (to, message) => {
 };
 
 sendSMS.isConfigured = isConfigured;
+sendSMS.channel = () => (String(process.env.TWILIO_WHATSAPP || '').toLowerCase() === 'true' ? 'whatsapp' : 'sms');
+sendSMS.hasTemplate = () => isReal(process.env.TWILIO_WA_TEMPLATE_SID);
 module.exports = sendSMS;

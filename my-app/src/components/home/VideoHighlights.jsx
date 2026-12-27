@@ -1,100 +1,156 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiPlayCircle } from 'react-icons/fi';
+import { FiArrowRight, FiInstagram, FiMaximize, FiPause, FiPlay, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { Reveal } from '../ui/Motion';
+import { prefersReducedMotion } from '../ui/motionUtils';
 import SectionHeading from './SectionHeading';
+import { ScrollTilt, Wave } from './fx';
 
-const AutoPlayVideo = ({ src, className = '', fit = 'object-cover', title }) => {
-  const videoRef = useRef(null);
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// A 3D cinema: one big screen and a playlist. Only the chosen video loads and plays, muted until the visitor
+// asks for sound, and it pauses when scrolled away.
+const VideoHighlights = ({ videos }) => {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
+  const video = useRef(null);
+  const screen = useRef(null);
+  const wanted = useRef(!prefersReducedMotion()); // what the visitor wants, apart from scrolling
+  const visible = useRef(false);
+  const current = videos[index];
+
+  const sync = () => {
+    const v = video.current;
+    if (!v) return;
+    if (wanted.current && visible.current) v.play().catch(() => { /* autoplay blocked: the play button stays */ });
+    else v.pause();
+  };
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          videoRef.current?.play().catch(() => { /* autoplay blocked */ });
-        } else {
-          videoRef.current?.pause();
-        }
-      },
-      { threshold: 0.5 }
-    );
-    if (videoRef.current) observer.observe(videoRef.current);
-    return () => observer.disconnect();
+    const io = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; sync(); }, { threshold: 0.35 });
+    io.observe(screen.current);
+    return () => io.disconnect();
   }, []);
 
+  useEffect(() => { sync(); }, [index]);
+
+  const choose = (i) => {
+    wanted.current = true;
+    visible.current = true;
+    if (i === index) { sync(); return; }
+    setTime(0);
+    setLength(0);
+    setIndex(i);
+  };
+  const toggle = () => { wanted.current = video.current.paused; visible.current = true; sync(); };
+  const seek = (e) => { video.current.currentTime = Number(e.target.value); setTime(Number(e.target.value)); };
+  const fullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (screen.current.requestFullscreen) screen.current.requestFullscreen();
+    else video.current.webkitEnterFullscreen?.(); // iPhone
+  };
+
+  const control = 'shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white text-lg hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400';
+
   return (
-    <div className="w-full h-full relative">
-      <video ref={videoRef} src={src} className={`w-full h-full ${fit} ${className}`} muted loop playsInline controls preload="metadata" />
-      {title && (
-        <div className="absolute top-3 left-3 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 text-white font-bold text-xs bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-            <FiPlayCircle className="text-brand-400" /> {title}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-};
+    <section className="relative w-full bg-ink-950 text-white overflow-hidden">
+      <div className="absolute inset-0 home-hero-overlay" aria-hidden="true" />
+      <Wave fill="#ffffff" flip className="relative z-10 -mt-px" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10">
+        <SectionHeading
+          dark
+          align="left"
+          className="!mb-6"
+          eyebrow="Oasis in action"
+          title="Watch us"
+          highlight="teach"
+          subtitle="Real classes, real students and our annual felicitation."
+          action={
+            <a href="https://www.instagram.com/oasispatna" target="_blank" rel="noopener noreferrer" className="home-shine self-start md:self-auto inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white text-ink-950 font-bold text-sm hover:bg-brand-500 hover:text-white transition-colors">
+              <FiInstagram className="text-lg" /> Follow on Instagram
+            </a>
+          }
+        />
 
-const InstagramIcon = () => (
-  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.791-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.209-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
-);
-
-const VideoHighlights = ({ promoVideo, sideVideos }) => (
-  <section className="pt-14 md:pt-20 pb-8 md:pb-10 w-full bg-[#fffaf5] overflow-hidden">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6">
-      <SectionHeading
-        align="left"
-        className="!mb-8 md:!mb-10"
-        eyebrow="Oasis in Action"
-        title="Watch our"
-        highlight="Growth Stories"
-        subtitle="Get a glimpse of our teaching methodology and student life through our latest highlights."
-        action={
-          <a
-            href="https://www.instagram.com/oasispatna"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="self-start md:self-auto inline-flex items-center gap-2.5 px-5 py-3 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 text-white font-bold rounded-2xl hover:scale-105 hover:shadow-xl transition-all text-sm"
-          >
-            <InstagramIcon /> Follow on Instagram
-          </a>
-        }
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6">
-        <Reveal className="lg:col-span-2">
-          <div className="relative aspect-video rounded-3xl overflow-hidden shadow-card-hover bg-black ring-1 ring-black/5">
-            <AutoPlayVideo src={promoVideo} />
-          </div>
-        </Reveal>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-          {sideVideos.map((video, i) => (
-            <Reveal key={video.title} delay={(i + 1) * 120}>
-              <div className="group relative aspect-[4/3] rounded-3xl overflow-hidden shadow-card bg-black">
-                <AutoPlayVideo src={video.src} fit={video.fit} title={video.title} className="opacity-90 group-hover:opacity-100 transition-opacity" />
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 lg:gap-8 items-center">
+          <ScrollTilt className="cinema">
+            <img src={current.poster} alt="" className="cinema-glow" aria-hidden="true" />
+            <div ref={screen} className="cinema-screen group">
+              <img src={current.poster} alt="" className="cinema-fill" aria-hidden="true" />
+              <video
+                ref={video}
+                src={current.src}
+                poster={current.poster}
+                muted={muted}
+                playsInline
+                preload="none"
+                aria-label={current.title}
+                onClick={toggle}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onTimeUpdate={(e) => setTime(e.target.currentTime)}
+                onLoadedMetadata={(e) => setLength(e.target.duration)}
+                onEnded={() => { setTime(0); setIndex((i) => (i + 1) % videos.length); }}
+                className="relative w-full h-full object-contain cursor-pointer"
+              />
+              {!playing && (
+                <button type="button" onClick={toggle} aria-label={`Play ${current.title}`} className="cinema-play"><FiPlay /></button>
+              )}
+              {playing && muted && (
+                <button type="button" onClick={() => setMuted(false)} className="absolute top-3 right-3 md:top-4 md:right-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-ink-950 text-sm font-bold shadow-xl hover:bg-brand-500 hover:text-white transition-colors">
+                  <FiVolumeX /> Tap for sound
+                </button>
+              )}
+              <div className={`cinema-bar ${playing ? '' : 'is-shown'}`}>
+                <button type="button" onClick={toggle} className={control} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <FiPause /> : <FiPlay />}</button>
+                <input
+                  type="range" min="0" max={length || 1} step="0.1" value={Math.min(time, length || 1)} onChange={seek}
+                  aria-label="Seek" aria-valuetext={`${clock(time)} of ${clock(length)}`} className="cinema-seek" style={{ '--done': `${length ? (time / length) * 100 : 0}%` }}
+                />
+                <span className="hidden sm:block text-sm font-semibold tabular-nums whitespace-nowrap">{clock(time)} / {clock(length)}</span>
+                <button type="button" onClick={() => setMuted((m) => !m)} className={control} aria-label={muted ? 'Turn sound on' : 'Mute'}>{muted ? <FiVolumeX /> : <FiVolume2 />}</button>
+                <button type="button" onClick={fullscreen} className={control} aria-label="Full screen"><FiMaximize /></button>
               </div>
-            </Reveal>
-          ))}
-          <Reveal delay={360} className="sm:col-span-2 lg:col-span-1">
-            <Link
-              to="/gallery"
-              className="group flex items-center justify-between gap-4 p-5 rounded-3xl bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 hover:bg-brand-gradient hover:border-transparent transition-all duration-300"
-            >
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-brand-600 group-hover:text-white/80">More videos</p>
-                <p className="font-bold text-gray-900 dark:text-white group-hover:text-white">Explore Gallery</p>
-              </div>
-              <span className="w-10 h-10 rounded-full bg-white text-brand-600 flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform">
-                <FiArrowRight />
-              </span>
+            </div>
+          </ScrollTilt>
+
+          <div className="space-y-3">
+            {videos.map((v, i) => {
+              const on = i === index;
+              return (
+                <Reveal key={v.title} delay={i * 100}>
+                  <button
+                    type="button"
+                    onClick={() => choose(i)}
+                    aria-pressed={on}
+                    className={`cinema-item ${on ? 'is-on' : ''}`}
+                  >
+                    <span className="relative shrink-0 w-28 aspect-video rounded-xl overflow-hidden bg-ink-900">
+                      <img src={v.poster} alt="" loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: v.focus }} />
+                      <span className="absolute inset-0 bg-ink-950/35 flex items-center justify-center text-xl">
+                        {on && playing ? <span className="cinema-eq" aria-hidden="true"><i /><i /><i /></span> : <FiPlay aria-hidden="true" />}
+                      </span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-extrabold leading-snug">{v.title}</span>
+                      <span className="block mt-1 text-sm text-white/65">{v.text}</span>
+                    </span>
+                  </button>
+                </Reveal>
+              );
+            })}
+            <Link to="/gallery" className="group inline-flex items-center gap-2 pt-2 font-bold text-brand-300 hover:text-white">
+              See the photo gallery <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
             </Link>
-          </Reveal>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-);
+      <Wave fill="#fffaf5" className="relative z-10 -mb-px" />
+    </section>
+  );
+};
 
 export default VideoHighlights;

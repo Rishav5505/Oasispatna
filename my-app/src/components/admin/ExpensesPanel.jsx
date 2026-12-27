@@ -13,7 +13,7 @@ const CAT_TONE = { rent: 'dark', utilities: 'gray', marketing: 'brand', supplies
 const sendForm = (method, path, form) => {
   const fd = new FormData();
   Object.entries(form).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') fd.append(k, v); });
-  return axios({ method, url: `${config.API_URL}${path}`, data: fd, headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }).then(r => r.data);
+  return axios({ method, url: `${config.API_URL}${path}`, data: fd, headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }).then(r => r.data);
 };
 
 const ExpenseModal = ({ expense, onClose, onSaved }) => {

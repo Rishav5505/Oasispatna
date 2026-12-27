@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useInView, prefersReducedMotion } from './motionUtils';
+import { Tilt3D, Cube3D } from './Tilt3D';
 
 // Counts up from 0 to `value` once visible. Non-numeric values render as-is.
 export const AnimatedNumber = ({ value, duration = 1200, prefix = '', suffix = '', decimals = 0, className = '' }) => {
@@ -23,7 +24,8 @@ export const AnimatedNumber = ({ value, duration = 1200, prefix = '', suffix = '
     return () => cancelAnimationFrame(frame);
   }, [inView, target, duration, reduced]);
 
-  if (!Number.isFinite(target)) return <span className={className}>{value ?? '—'}</span>;
+  // Keep the ref here too: the value often starts as a dash and becomes a number later
+  if (!Number.isFinite(target)) return <span ref={ref} className={className}>{value ?? '—'}</span>;
   const formatted = (reduced ? target : display).toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   return <span ref={ref} className={className}>{prefix}{formatted}{suffix}</span>;
 };
@@ -33,7 +35,7 @@ export const Reveal = ({ children, delay = 0, className = '', as = 'div' }) => {
   const [ref, inView] = useInView();
   return React.createElement(as, {
     ref,
-    className: `transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} ${className}`,
+    className: `reveal ${inView ? 'is-in' : ''} transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} ${className}`,
     style: { transitionDelay: `${delay}ms` },
   }, children);
 };
@@ -48,7 +50,7 @@ const TONES = {
 
 // Dashboard stat tile with icon chip, count-up value and optional trend/hint.
 export const StatCard = ({ icon: Icon, label, value, prefix, suffix, decimals, hint, tone = 'brand', onClick, className = '' }) => (
-  <div
+  <Tilt3D
     onClick={onClick}
     className={`ui-card ui-card-hover group relative overflow-hidden p-5 ${onClick ? 'cursor-pointer' : ''} ${className}`}
   >
@@ -62,12 +64,12 @@ export const StatCard = ({ icon: Icon, label, value, prefix, suffix, decimals, h
         {hint && <p className="mt-1 text-xs font-medium text-gray-500">{hint}</p>}
       </div>
       {Icon && (
-        <div className={`shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${TONES[tone] || TONES.brand} flex items-center justify-center text-xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300`}>
+        <div className={`shrink-0 w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br ${TONES[tone] || TONES.brand} flex items-center justify-center text-base sm:text-xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300`}>
           <Icon />
         </div>
       )}
     </div>
-  </div>
+  </Tilt3D>
 );
 
 // Gradient welcome/hero banner for dashboard tops.
@@ -85,6 +87,7 @@ export const GradientBanner = ({ title, subtitle, children, right, className = '
         {subtitle && <p className="mt-1.5 text-white/80 text-sm md:text-base">{subtitle}</p>}
         {children && <div className="mt-4">{children}</div>}
       </div>
+      <Cube3D className="hidden lg:block shrink-0 ml-auto mr-6" />
       {right && <div className="shrink-0">{right}</div>}
     </div>
   </div>

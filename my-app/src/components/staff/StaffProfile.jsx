@@ -39,7 +39,7 @@ const StaffProfile = () => {
       fd.append('name', form.name);
       fd.append('phone', form.phone);
       if (photo) fd.append('profilePhoto', photo);
-      const res = await axios.put(`${config.API_URL}/auth/me`, fd, { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } });
+      const res = await axios.put(`${config.API_URL}/auth/me`, fd, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
       const u = res.data?.user || {};
       setMe(m => ({ ...m, ...u }));
       updateUser?.({ name: u.name, profilePhoto: u.profilePhoto });

@@ -23,10 +23,13 @@ const testResultSchema = new mongoose.Schema({
     }],
     percentile: { type: Number }, // snapshot at submission time (recomputed live on reads)
     xpEarned: { type: Number, default: 0 },
+    tabSwitches: { type: Number, default: 0 }, // times the student left the exam screen
     timeTaken: { type: Number }, // seconds (optional, sent by client)
     submittedAt: { type: Date, default: Date.now }
 });
 
-testResultSchema.index({ testId: 1, studentId: 1 });
+// One attempt per student. Named, because older databases already hold a non-unique index on these keys.
+testResultSchema.index({ testId: 1, studentId: 1 }, { name: 'uniq_test_student', unique: true });
+testResultSchema.index({ studentId: 1 });
 
 module.exports = mongoose.model('TestResult', testResultSchema);

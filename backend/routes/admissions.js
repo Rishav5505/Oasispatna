@@ -11,7 +11,7 @@ const User = require('../models/User');
 const auth = require('../middleware/auth');
 const roleAuth = require('../middleware/roleAuth');
 const sendEmail = require('../utils/sendEmail');
-const { upload, fileUrl, removeUpload, MAX_SIZE } = require('../utils/upload');
+const { upload, persistAll, fileUrl, removeUpload, MAX_SIZE } = require('../utils/upload');
 const { rateLimit } = require('../utils/rateLimit');
 const { isObjectId } = require('../utils/access');
 const { notifyMany } = require('../utils/notify');
@@ -22,7 +22,7 @@ const docUpload = multer({ storage: upload.storage, fileFilter: upload.fileFilte
 const DOC_FIELDS = ['photo', 'marksheet', 'id_proof'];
 const uploadDocs = (req, res, next) => {
   docUpload.fields(DOC_FIELDS.map(name => ({ name, maxCount: 1 })))(req, res, (err) => {
-    if (!err) return next();
+    if (!err) return persistAll(Object.values(req.files || {}).flat()).then(() => next(), next);
     let message = err.message || 'File upload failed';
     if (err.code === 'LIMIT_FILE_SIZE') message = 'File too large. Maximum size is 10 MB';
     else if (err.code === 'LIMIT_UNEXPECTED_FILE') message = 'Unexpected file field. Use photo, marksheet or id_proof';

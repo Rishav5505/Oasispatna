@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useContext, useCallback, lazy, Suspense } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { AuthContext } from '../contexts/AuthContext';
@@ -49,7 +49,7 @@ const TeacherDashboard = () => {
   const [selectedClass, setSelectedClass] = useState('');
   const [students, setStudents] = useState([]);
   const [attendanceData, setAttendanceData] = useState({}); // { studentId: status }
-  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
+  const [attendanceDate, setAttendanceDate] = useState(new Date().toLocaleDateString('en-CA'));
   const [attendanceSubject, setAttendanceSubject] = useState('');
   const [todayAttendance, setTodayAttendance] = useState([]); // Array of today's check-ins
   const [selectedCheckInClass, setSelectedCheckInClass] = useState(''); // Selected class for check-in
@@ -84,7 +84,7 @@ const TeacherDashboard = () => {
       fetchMyAttendanceStatus();
       fetchNotices();
 
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (token) {
         const decoded = decodeToken(token);
         if (decoded?.user?.classIds?.length > 0) {
@@ -100,7 +100,7 @@ const TeacherDashboard = () => {
         setInbox(list => [{ id: Date.now() + Math.random(), message, at: new Date(), read: false }, ...list].slice(0, 20));
       });
       return () => { socket.disconnect(); setSocket(null); };
-    } else if (!sessionStorage.getItem('token')) {
+    } else if (!localStorage.getItem('token')) {
       setLoading(false); // nothing to load; avoid an endless spinner
     }
   }, [user]);
@@ -124,7 +124,7 @@ const TeacherDashboard = () => {
   const handleQuickPhotoUpload = async () => {
     if (!photoFile) return;
     setUploadingPhoto(true);
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     const formData = new FormData();
     formData.append('profilePhoto', photoFile);
 
@@ -154,7 +154,7 @@ const TeacherDashboard = () => {
   };
 
   const fetchTeacherProfile = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) { setLoading(false); return; }
     const headers = { 'Authorization': `Bearer ${token}` };
     const [resProfile, resTeacher] = await Promise.allSettled([
@@ -173,7 +173,7 @@ const TeacherDashboard = () => {
   };
 
   const fetchExams = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
@@ -185,7 +185,7 @@ const TeacherDashboard = () => {
   };
 
   const fetchNotices = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
@@ -197,7 +197,7 @@ const TeacherDashboard = () => {
   };
 
   const fetchMyAttendanceStatus = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const res = await axios.get(`${config.API_URL}/attendance/teacher/today`, {
@@ -221,7 +221,7 @@ const TeacherDashboard = () => {
       notify("Please select a class/session to check in.");
       return;
     }
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     try {
       await axios.post(`${config.API_URL}/attendance/teacher/mark`,
         { className: selectedCheckInClass },
@@ -238,7 +238,7 @@ const TeacherDashboard = () => {
   const fetchAttendanceRecords = async () => {
     if (!selectedClass || !attendanceSubject) return;
     setLoadingStudents(true);
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
@@ -266,7 +266,7 @@ const TeacherDashboard = () => {
   };
 
   const fetchClassStudents = async (classId, type = 'attendance') => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
@@ -290,7 +290,7 @@ const TeacherDashboard = () => {
       notify('Please select Class and Subject');
       return;
     }
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     const headers = { 'Authorization': `Bearer ${token}` };
 
@@ -316,6 +316,25 @@ const TeacherDashboard = () => {
     }
   };
 
+  const requestQrToken = useCallback(async () => {
+    const res = await axios.post(`${config.API_URL}/attendance/qr/generate`, {
+      classId: selectedClass,
+      subjectId: attendanceSubject
+    }, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    });
+    return res.data.qrToken;
+  }, [selectedClass, attendanceSubject]);
+
+  // Each code is valid for one minute, so a photo sent to a friend is useless. Show a new one every 25 s.
+  useEffect(() => {
+    if (!showQRModal) return undefined;
+    const id = setInterval(() => {
+      requestQrToken().then(setQrToken).catch(err => console.error('QR refresh failed:', err));
+    }, 25000);
+    return () => clearInterval(id);
+  }, [showQRModal, requestQrToken]);
+
   const handleGenerateQR = async () => {
     if (!selectedClass || !attendanceSubject) {
       notify('Please select Class and Subject first');
@@ -323,14 +342,7 @@ const TeacherDashboard = () => {
     }
     setGeneratingQR(true);
     try {
-      const token = sessionStorage.getItem('token');
-      const res = await axios.post(`${config.API_URL}/attendance/qr/generate`, {
-        classId: selectedClass,
-        subjectId: attendanceSubject
-      }, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      setQrToken(res.data.qrToken);
+      setQrToken(await requestQrToken());
       setShowQRModal(true);
     } catch (err) {
       console.error('QR generate failed:', err);
@@ -342,7 +354,7 @@ const TeacherDashboard = () => {
 
   const handleUploadMarks = async (e) => {
     e.preventDefault();
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
       await axios.post(`${config.API_URL}/marks`, {
@@ -364,7 +376,7 @@ const TeacherDashboard = () => {
       return;
     }
     setFetchingClassMarks(true);
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     const headers = { 'Authorization': `Bearer ${token}` };
     try {
       const res = await axios.get(`${config.API_URL}/marks/class/${marksClass}/subject/${newMark.subjectId}/exam/${newMark.examId}`, { headers });
@@ -397,7 +409,7 @@ const TeacherDashboard = () => {
     setActiveTab(tab);
   };
 
-  const handleLogout = () => { sessionStorage.removeItem('token'); window.location.href = '/login'; };
+  const handleLogout = () => { localStorage.removeItem('token'); window.location.href = '/login'; };
 
   return (
     <TeacherShell

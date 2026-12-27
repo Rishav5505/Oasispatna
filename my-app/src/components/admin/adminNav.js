@@ -1,7 +1,7 @@
 import {
   FiGrid, FiUsers, FiUserCheck, FiHeart, FiLayers, FiClipboard, FiAward, FiCalendar,
   FiCreditCard, FiVolume2, FiInbox, FiCpu, FiSettings, FiFileText, FiDollarSign,
-  FiStar, FiBriefcase, FiMessageSquare, FiCoffee, FiSun,
+  FiStar, FiBriefcase, FiMessageSquare, FiCoffee, FiSun, FiTarget,
 } from 'react-icons/fi';
 
 /*
@@ -54,6 +54,7 @@ export const ADMIN_NAV_SPEC = {
       items: [
         item('admissions', 'Admissions', FiFileText, 'Online applications & approvals'),
         item('leads', 'Demo Requests', FiInbox, 'Leads CRM pipeline & funnel'),
+        item('scholarship', 'Scholarship Test', FiTarget, 'Results of the public scholarship test'),
         item('communication', 'Notice Center', FiVolume2, 'Broadcast notices & email'),
         item('chat', 'Messages', FiMessageSquare, 'Chat with parents & teachers'),
         item('leaves', 'Leave Requests', FiCoffee, 'Approve student & teacher leaves'),
@@ -75,6 +76,7 @@ export const STAFF_NAV_SPEC = {
       label: 'Front desk',
       items: [
         item('leads', 'Demo Requests', FiInbox, 'Leads CRM pipeline & funnel'),
+        item('scholarship', 'Scholarship Test', FiTarget, 'Results of the public scholarship test'),
         item('admissions', 'Admissions', FiFileText, 'Online applications'),
         item('students', 'Students', FiUsers, 'Student directory (read-only)'),
       ],

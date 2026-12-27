@@ -13,6 +13,8 @@ import {
 } from 'react-icons/fi';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+import Object3D from '../../components/three/Object3D';
 import config from '../../config';
 import { PROGRAM_BY_CLASS, CLASSES } from '../../components/home/programs';
 
@@ -492,32 +494,16 @@ export default function Admission() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
+    <div className="home-3d min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
       <Navbar />
 
-      {/* Hero */}
-      <section className="relative pt-36 md:pt-44 pb-24 md:pb-28 bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-[520px] h-[520px] bg-orange-600/15 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-[520px] h-[520px] bg-orange-500/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/3" />
+      <PageHero eyebrow="Admissions open 2026–27" title="Apply online in" highlight="5 minutes" subtitle="Fill the form, upload documents and get your application number instantly. No queues, no paperwork." visual={<Object3D kind="cap" className="h-56 lg:h-80 -my-4" />} visualOnPhone={false} overlap>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/80">
+          <span className="inline-flex items-center gap-1.5"><FiClock className="text-brand-500" /> Reply within 24 hours</span>
+          <span className="inline-flex items-center gap-1.5"><FiShield className="text-brand-500" /> Documents kept private</span>
+          <a href="#status" className="inline-flex items-center gap-1.5 hover:text-white"><FiSearch className="text-brand-500" /> Track status</a>
         </div>
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <span className="inline-flex items-center gap-2 text-orange-500 font-bold uppercase tracking-widest text-[11px] mb-5 bg-orange-600/10 px-4 py-1.5 rounded-full border border-orange-600/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" /> Admissions open 2026–27
-          </span>
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold text-white mb-4 leading-tight tracking-tight">
-            Apply online in <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-400">5 minutes</span>
-          </h1>
-          <p className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed font-medium">
-            Fill the form, upload documents and get your application number instantly. No queues, no paperwork.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-gray-300">
-            <span className="inline-flex items-center gap-1.5"><FiClock className="text-orange-500" /> Reply within 24 hours</span>
-            <span className="inline-flex items-center gap-1.5"><FiShield className="text-orange-500" /> Documents kept private</span>
-            <a href="#status" className="inline-flex items-center gap-1.5 hover:text-white"><FiSearch className="text-orange-500" /> Track status</a>
-          </div>
-        </div>
-      </section>
+      </PageHero>
 
       <section ref={topRef} className="relative z-20 -mt-14 pb-20 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
@@ -612,7 +598,7 @@ export default function Admission() {
                   onSubmit={(e) => { e.preventDefault(); if (step < STEPS.length - 1) goTo(step + 1); else submit(); }}
                   noValidate
                 >
-                  <div key={step} className="px-5 sm:px-8 py-5 animate-fade-up">{stepBody()}</div>
+                  <div key={step} className="px-5 sm:px-8 py-5 page-step-in">{stepBody()}</div>
                   <div className="sticky bottom-0 flex items-center justify-between gap-3 px-5 sm:px-8 py-4 border-t border-gray-100 bg-white/95 backdrop-blur pb-[max(1rem,env(safe-area-inset-bottom))]">
                     <button type="button" onClick={() => { setErrors({}); setStep((s) => Math.max(0, s - 1)); scrollTop(); }} disabled={step === 0}
                       className="ui-btn-secondary py-3 disabled:opacity-0 disabled:pointer-events-none">

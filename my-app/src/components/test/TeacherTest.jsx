@@ -43,6 +43,7 @@ const emptyTest = () => ({
     questionPaperUrl: null,
     pattern: 'custom',
     isMock: false,
+    isScholarship: false,
     questions: [blankQuestion()]
 });
 
@@ -179,6 +180,7 @@ const TeacherTest = ({ teacherData, focusTestId, onFocusHandled }) => {
             questionPaperUrl: test.questionPaperUrl || null,
             pattern: test.pattern || 'custom',
             isMock: !!test.isMock,
+            isScholarship: !!test.isScholarship,
             questions: (test.questions?.length ? test.questions : [blankQuestion()]).map((q, qi) => {
                 const opts = [...(q.options || [])];
                 while (opts.length < 4) opts.push('');
@@ -367,6 +369,7 @@ const TeacherTest = ({ teacherData, focusTestId, onFocusHandled }) => {
                 questions,
                 pattern: newTest.pattern || 'custom',
                 isMock: isJee || !!newTest.isMock,
+                isScholarship: !!newTest.isScholarship,
                 sections,
             };
             if (newTest.batchId) testPayload.batchId = newTest.batchId;
@@ -497,7 +500,7 @@ const TeacherTest = ({ teacherData, focusTestId, onFocusHandled }) => {
                                         </div>
                                         <div className="min-w-0">
                                             <h3 className="font-bold text-gray-900 dark:text-white leading-snug line-clamp-2">{test.title}</h3>
-                                            <p className="text-xs text-gray-500 truncate">{test.subjectId?.name || 'Academic'} · {test.classId?.name || 'Class'}</p>
+                                            <p className="text-xs text-gray-500 truncate">{test.isScholarship ? 'Scholarship test (website)' : `${test.subjectId?.name || 'Academic'} · ${test.classId?.name || 'Class'}`}</p>
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-end gap-1 shrink-0">
@@ -636,6 +639,13 @@ const TeacherTest = ({ teacherData, focusTestId, onFocusHandled }) => {
                             <Field label="Instructions (optional)" className="md:col-span-3">
                                 <textarea rows="2" placeholder="e.g. +4 for correct, -1 for wrong. Numerical answers up to 2 decimals." className="ui-input resize-none" value={newTest.description} onChange={(e) => setNewTest({ ...newTest, description: e.target.value })} />
                             </Field>
+                            <label className="md:col-span-3 flex items-start gap-3 p-3.5 rounded-2xl border border-gray-100 dark:border-white/10 cursor-pointer">
+                                <input type="checkbox" className="mt-1 w-4 h-4 accent-brand-500" checked={newTest.isScholarship} onChange={(e) => setNewTest({ ...newTest, isScholarship: e.target.checked })} />
+                                <span>
+                                    <span className="block text-sm font-bold text-gray-900 dark:text-white">Scholarship test on the website</span>
+                                    <span className="block text-xs text-gray-500">Opens on the public Scholarship Test page for new students, not in the student portal. Type the questions; an uploaded paper is not shown there.</span>
+                                </span>
+                            </label>
                         </div>
                     </section>
 
@@ -1063,6 +1073,7 @@ const TeacherTest = ({ teacherData, focusTestId, onFocusHandled }) => {
                                                     <span>#{idx + 1}</span>
                                                     {res.correct !== undefined && <><span className="text-emerald-600">✓ {res.correct}</span><span className="text-red-500">✗ {res.wrong ?? 0}</span><span>– {res.unattempted ?? 0}</span></>}
                                                     {res.submittedAt && <span>{new Date(res.submittedAt).toLocaleDateString()}</span>}
+                                                    {res.tabSwitches > 0 && <span className="font-bold text-amber-600">Left the test {res.tabSwitches} time{res.tabSwitches === 1 ? '' : 's'}</span>}
                                                 </p>
                                             </div>
                                             <div className="text-right">

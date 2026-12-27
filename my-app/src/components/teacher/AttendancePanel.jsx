@@ -166,7 +166,7 @@ const AttendancePanel = ({
                 open={showQRModal}
                 onClose={() => setShowQRModal(false)}
                 title="Scan to mark presence"
-                subtitle="Expires in 5 minutes"
+                subtitle="The code changes by itself every 25 seconds"
                 icon={BsQrCode}
                 size="md"
                 bodyClassName="p-6 md:p-8 text-center"

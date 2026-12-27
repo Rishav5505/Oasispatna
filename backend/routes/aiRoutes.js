@@ -10,6 +10,7 @@ const Student = require('../models/Student');
 const Doubt = require('../models/Doubt');
 const { uploadSingle, fileUrl, removeUpload, UPLOAD_DIR } = require('../utils/upload');
 const { isObjectId, sameId } = require('../utils/access');
+const { ensureLocal } = require('../utils/fileStore');
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -208,9 +209,10 @@ async function inlineFromWebPath(webPath) {
     try {
         if (!webPath) return null;
         const name = path.basename(String(webPath).split('\\').join('/'));
-        const full = path.join(UPLOAD_DIR, name);
         const mimeType = EXT_MIME[path.extname(name).toLowerCase()];
-        if (!mimeType || !full.startsWith(UPLOAD_DIR) || !fs.existsSync(full)) return null;
+        if (!mimeType) return null;
+        const full = await ensureLocal(name, UPLOAD_DIR);
+        if (!full) return null;
         const data = (await fs.promises.readFile(full)).toString('base64');
         return { inlineData: { data, mimeType } };
     } catch (e) {

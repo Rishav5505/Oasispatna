@@ -1,6 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+import AutoDeck from '../../components/home/AutoDeck';
+import SectionHeading from '../../components/home/SectionHeading';
+import { TiltCard } from '../../components/home/fx';
+import { Reveal } from '../../components/ui/Motion';
 import { FaGraduationCap, FaAward, FaChalkboardTeacher, FaLightbulb, FaUserShield, FaBrain, FaArrowRight } from 'react-icons/fa';
 
 // Faculty Photos
@@ -26,7 +32,7 @@ const Faculty = () => {
       qualification: 'B.Sc (Physics)',
       experience: '5+ Years of Experience',
       achievements: 'Expert in Conceptual Physics',
-      imageBackground: 'bg-slate-900',
+      imageBackground: 'bg-ink-950',
       icon: <FaAward />
     },
     {
@@ -44,7 +50,7 @@ const Faculty = () => {
       qualification: 'B.Sc (Chemistry)',
       experience: '5+ Years of Experience',
       achievements: 'Specialist in Organic & Inorganic Chemistry',
-      imageBackground: 'bg-slate-800',
+      imageBackground: 'bg-ink-900',
       icon: <FaLightbulb />
     },
     {
@@ -62,7 +68,7 @@ const Faculty = () => {
       qualification: 'B.Sc (Biology)',
       experience: '3+ Years of Experience',
       achievements: 'NEET Specialist & Biology Mentor',
-      imageBackground: 'bg-slate-700',
+      imageBackground: 'bg-ink-900',
       icon: <FaChalkboardTeacher />
     },
     {
@@ -106,36 +112,20 @@ const Faculty = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
+    <div className="home-3d min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative py-20 bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-600/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
-          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-500/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
-        </div>
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <span className="text-orange-600 font-bold uppercase tracking-widest text-[11px] mb-6 block bg-orange-600/10 w-fit mx-auto px-4 py-1.5 rounded-full border border-orange-600/20">
-            Meet Our Brain Trust
-          </span>
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight">
-            Learn from the <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-400">Best Minds</span>
-          </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed font-medium">
-            Our faculty consists of industry veterans and academic experts dedicated to nurturing the next generation of engineers.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Meet our brain trust" title="Learn from the" highlight="best minds" subtitle="Our faculty consists of industry veterans and academic experts dedicated to nurturing the next generation of engineers." visual={<AutoDeck images={[praveenPhoto, kalpanaPhoto, raviPhoto]} alt="Oasis faculty member" portrait />} overlap />
 
       {/* Faculty Grid */}
       <section className="py-16 relative -mt-12 z-20">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
             {facultyList.map((faculty, index) => (
-              <div key={index} className="group bg-white rounded-[2rem] overflow-hidden shadow-2xl hover:shadow-orange-200/50 transition-all duration-500 border border-orange-100 flex flex-col h-full transform hover:-translate-y-2">
+              <Reveal key={index} delay={(index % 3) * 90} className="h-full">
+              <TiltCard className="h-full rounded-[2rem]">
+              <div className="group bg-white rounded-[2rem] overflow-hidden shadow-xl border border-orange-100 flex flex-col h-full">
                 <div className={`h-64 ${faculty.imageBackground} flex items-center justify-center relative overflow-hidden group-hover:scale-105 transition-transform duration-700`}>
-                  <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
                   {faculty.photo ? (
                     <img
                       src={faculty.photo}
@@ -175,11 +165,13 @@ const Faculty = () => {
                     </div>
                   </div>
 
-                  <button className="w-full py-3 bg-slate-900 text-white font-bold uppercase tracking-widest text-[10px] rounded-[1rem] hover:bg-orange-600 transition-all duration-500 shadow-xl shadow-slate-900/10">
+                  <Link to="/contact" className="block w-full py-3 bg-ink-950 text-white font-bold uppercase tracking-widest text-[10px] rounded-[1rem] hover:bg-orange-600 transition-all duration-500 shadow-xl shadow-ink-950/10">
                     Connect with Mentor
-                  </button>
+                  </Link>
                 </div>
               </div>
+              </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -190,13 +182,10 @@ const Faculty = () => {
         <div className="container mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-20 items-center max-w-7xl mx-auto">
             <div>
-              <span className="text-orange-600 font-bold uppercase tracking-widest text-[11px] mb-4 block">Our Methodology</span>
-              <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-10 leading-tight tracking-tight">
-                More than just Teaching, <span className="text-orange-600">Pure Mentorship.</span>
-              </h2>
+              <SectionHeading align="left" eyebrow="Our methodology" title="More than just teaching," highlight="pure mentorship." />
               <div className="space-y-10">
                 {philosophies.map((p, idx) => (
-                  <div key={idx} className="flex gap-6 group">
+                  <Reveal key={idx} delay={idx * 100} className="flex gap-6 group">
                     <div className="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl text-orange-600 group-hover:bg-orange-600 group-hover:text-white transition-all duration-500 flex-shrink-0 shadow-xl shadow-orange-950/5 group-hover:rotate-6">
                       {p.icon}
                     </div>
@@ -204,17 +193,17 @@ const Faculty = () => {
                       <h4 className="text-xl font-bold text-gray-900 mb-1 tracking-tight uppercase">{p.title}</h4>
                       <p className="text-gray-500 leading-relaxed font-medium text-base">{p.desc}</p>
                     </div>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
-            <div className="relative">
-              <div className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden border border-white/5">
-                <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] animate-pulse"></div>
+            <Reveal className="relative">
+              <TiltCard className="rounded-[3rem]">
+              <div className="bg-ink-950 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden border border-white/5">
                 <div className="absolute -top-20 -right-20 w-64 h-64 bg-orange-600/20 rounded-full blur-[80px]"></div>
 
                 <h3 className="text-3xl font-bold mb-6 relative z-10 tracking-tight leading-tight">Unlock Your <br /><span className="text-orange-500">True Potential</span></h3>
-                <p className="text-gray-400 text-lg mb-8 leading-relaxed relative z-10 font-medium">
+                <p className="text-white/90 text-lg mb-8 leading-relaxed relative z-10 font-medium">
                   Become a part of the most successful education community in Bihar. Our doors are always open for dedicated students who dream big.
                 </p>
                 <a
@@ -224,9 +213,10 @@ const Faculty = () => {
                   Book Counselor Session <FaArrowRight />
                 </a>
               </div>
+              </TiltCard>
               {/* Decorative element */}
               <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-orange-500 rounded-full blur-[100px] opacity-20"></div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

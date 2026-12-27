@@ -18,7 +18,7 @@ const StudentDoubt = ({ studentId }) => {
     const [loading, setLoading] = useState(true);
 
     const fetchDoubts = useCallback(async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         try {
             const res = await axios.get(`${config.API_URL}/doubts/student/${studentId}`, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -33,7 +33,7 @@ const StudentDoubt = ({ studentId }) => {
     }, [studentId]);
 
     const fetchSubjects = useCallback(async () => {
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         try {
             const res = await axios.get(`${config.API_URL}/public/subjects`, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -57,7 +57,7 @@ const StudentDoubt = ({ studentId }) => {
         e.preventDefault();
         if (submitting) return;
         setSubmitting(true);
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         const data = new FormData();
         data.append('title', formData.title);
         data.append('description', formData.description);

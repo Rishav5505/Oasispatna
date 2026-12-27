@@ -20,6 +20,8 @@ const INSTITUTE_LAT = parseFloat(process.env.INSTITUTE_LAT) || 25.6039;
 const INSTITUTE_LON = parseFloat(process.env.INSTITUTE_LON) || 85.1221;
 const MAX_DISTANCE_METERS = parseInt(process.env.MAX_ATTENDANCE_DISTANCE) || 200; // 200 meters
 
+const QR_TTL_SECONDS = 60;
+
 // Helper for Distance Calculation (Haversine Formula)
 const getDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371e3; // metres
@@ -171,14 +173,14 @@ router.post('/qr/generate', auth, roleAuth('teacher'), async (req, res) => {
   try {
     if (!classId || !subjectId) return res.status(400).json({ message: 'Class and Subject are required' });
 
-    // Generate a token that expires in 5 minutes
+    // Short-lived: the teacher's screen fetches a new code every 30s, so a photo of it is soon useless
     const qrToken = jwt.sign(
       { classId, subjectId, teacherId: req.user.id, type: 'attendance_qr' },
       JWT_SECRET,
-      { expiresIn: '5m' }
+      { expiresIn: QR_TTL_SECONDS }
     );
 
-    res.json({ qrToken, expiresIn: '5m' });
+    res.json({ qrToken, expiresIn: QR_TTL_SECONDS });
   } catch (err) {
     res.status(500).json({ message: 'Error generating QR session' });
   }

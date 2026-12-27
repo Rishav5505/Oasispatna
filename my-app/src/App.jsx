@@ -11,12 +11,17 @@ const Results = React.lazy(() => import('./pages/public/Results'));
 const Contact = React.lazy(() => import('./pages/public/Contact'));
 const Gallery = React.lazy(() => import('./pages/public/Gallery'));
 const Admission = React.lazy(() => import('./pages/public/Admission'));
+const Scholarship = React.lazy(() => import('./pages/public/Scholarship'));
+const RankPredictorPage = React.lazy(() => import('./pages/public/RankPredictorPage'));
+const Landing = React.lazy(() => import('./pages/public/Landing'));
+const Blog = React.lazy(() => import('./pages/public/Blog'));
 const Login = React.lazy(() => import('./pages/Login'));
 const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
 const Register = React.lazy(() => import('./pages/Register'));
 const Dashboard = React.lazy(() => import('./pages/Dashboard'));
 import AIFloatingBuddy from './components/AIFloatingBuddy';
 import { Toaster } from 'react-hot-toast';
+import Seo from './components/Seo';
 import './App.css';
 
 const PageLoader = () => (
@@ -43,9 +48,10 @@ const RouteTheme = () => {
 function App() {
   return (
     <AuthProvider>
-      <div className="overflow-x-hidden w-full min-h-screen">
+      <div className="overflow-x-clip w-full min-h-screen">
         <Router>
           <RouteTheme />
+          <Seo />
           <React.Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -56,6 +62,12 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/admission" element={<Admission />} />
+            <Route path="/scholarship-test" element={<Scholarship />} />
+            <Route path="/rank-predictor" element={<RankPredictorPage />} />
+            <Route path="/jee-coaching-danapur" element={<Landing slug="jee-coaching-danapur" />} />
+            <Route path="/neet-coaching-patna" element={<Landing slug="neet-coaching-patna" />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<Blog />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

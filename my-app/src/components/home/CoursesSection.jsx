@@ -25,7 +25,7 @@ const CourseSkeleton = () => (
 
 const ClassPicker = ({ selected, onSelect }) => (
   <div className="w-full md:w-auto">
-    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-2.5">👋 I&apos;m in class…</p>
+    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-2.5">I&apos;m in class</p>
     <div className="flex gap-2 overflow-x-auto home-noscroll -mx-4 px-4 md:mx-0 md:px-0 pb-1" role="radiogroup" aria-label="Pick your class">
       {CLASSES.map((c) => {
         const active = selected === c;
@@ -58,43 +58,29 @@ const CourseCard = ({ course, cls, state, onEnroll }) => {
         highlighted ? 'shadow-brand-glow ring-4 ring-brand-500/80' : 'shadow-card hover:shadow-card-hover'
       } ${state === 'dim' ? 'opacity-50' : 'opacity-100'}`}
     >
-      <div className="h-full flex flex-col rounded-3xl bg-white overflow-hidden">
-        <div className="relative px-6 pt-6 pb-5 bg-ink-950 text-white overflow-hidden">
-          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-brand-500/40 blur-3xl" />
-          {cls && (
-            <span
-              className="absolute right-4 -bottom-6 text-[6.5rem] leading-none font-black text-transparent select-none"
-              style={{ WebkitTextStroke: '2px rgba(243,112,33,0.55)' }}
-              aria-hidden="true"
-            >
-              {String(cls).padStart(2, '0')}
-            </span>
-          )}
-          {highlighted && (
-            <span className="home-pop absolute top-4 right-4 z-10 ui-badge bg-white text-brand-600 shadow-lg">👉 Your batch</span>
-          )}
-          <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-brand-300">{cls ? `Class ${cls}` : 'Program'}</p>
-          <h3 className="relative mt-1 text-2xl font-black tracking-tight uppercase">{course.name}</h3>
-          {course.duration && (
-            <span className="relative mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider">
-              <FiClock /> {course.duration}
-            </span>
-          )}
-        </div>
-        <div className="p-6 flex flex-col flex-grow">
-          {course.description && <p className="text-gray-600 text-sm leading-relaxed mb-4 line-clamp-3">{course.description}</p>}
+      <div className="h-full flex rounded-3xl bg-white overflow-hidden">
+        {cls && (
+          <div className="shrink-0 w-[4.75rem] flex flex-col items-center justify-center bg-ink-950 text-white" aria-hidden="true">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">Class</span>
+            <span className="text-4xl font-black leading-none mt-1 text-brand-400">{cls}</span>
+          </div>
+        )}
+        <div className="flex-1 min-w-0 p-5 flex flex-col">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-xl font-black tracking-tight text-ink-950">{course.name}</h3>
+            {highlighted
+              ? <span className="home-pop shrink-0 ui-badge bg-brand-500 text-white">Your batch</span>
+              : course.duration && <span className="shrink-0 mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gray-500"><FiClock /> {course.duration}</span>}
+          </div>
           {Array.isArray(course.features) && course.features.length > 0 && (
-            <ul className="space-y-2 mb-6">
+            <ul className="mt-3 mb-4 space-y-1.5">
               {course.features.map((feature, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-sm text-gray-700">
-                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center text-xs"><FiCheck /></span>
-                  {feature}
-                </li>
+                <li key={idx} className="flex items-center gap-2 text-sm text-gray-700"><FiCheck className="shrink-0 text-brand-500" /> {feature}</li>
               ))}
             </ul>
           )}
-          <button type="button" onClick={() => onEnroll(course.name)} className="home-shine ui-btn-primary mt-auto w-full py-3 group/btn">
-            Enroll Now <FiArrowRight className="group-hover/btn:translate-x-1 transition-transform" />
+          <button type="button" onClick={() => onEnroll(course.name)} className="group/btn mt-auto self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-50 text-brand-700 text-sm font-bold hover:bg-brand-500 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+            Enroll now <FiArrowRight className="group-hover/btn:translate-x-1 transition-transform" />
           </button>
         </div>
       </div>
@@ -117,12 +103,12 @@ const CoursesSection = ({ courses, selectedClass, onSelectClass, onEnroll }) => 
   }, [selectedClass, courses.length]);
 
   return (
-    <section id="courses" className="relative py-14 md:py-20 w-full bg-[#fffaf5] overflow-hidden">
+    <section id="courses" className="relative py-12 md:pt-16 md:pb-8 w-full bg-[#fffaf5] overflow-hidden">
       <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-200/40 blur-3xl pointer-events-none" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
         <SectionHeading
           align="left"
-          className="!mb-8 md:!mb-10"
+          className="!mb-7"
           eyebrow="Our Programs"
           title="Courses &"
           highlight="Batches"
@@ -132,7 +118,7 @@ const CoursesSection = ({ courses, selectedClass, onSelectClass, onEnroll }) => 
 
         <div
           ref={trackRef}
-          className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory home-noscroll -mx-4 px-4 md:mx-0 md:px-0 pt-2 pb-4"
+          className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory home-noscroll -mx-4 px-4 md:mx-0 md:px-0 pt-2 pb-4"
         >
           {courses.length === 0
             ? [0, 1, 2].map((i) => <CourseSkeleton key={i} />)
@@ -153,8 +139,8 @@ const CoursesSection = ({ courses, selectedClass, onSelectClass, onEnroll }) => 
             })}
         </div>
 
-        <Reveal className="mt-6 md:mt-8 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6 p-4 md:p-5 rounded-3xl bg-white border border-brand-100 shadow-card">
-          <p className="shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600">⏰ Batch timings</p>
+        <Reveal className="mt-4 md:mt-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6 p-4 md:p-5 rounded-3xl bg-white border border-brand-100 shadow-card">
+          <p className="shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600">Batch timings</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
             {BATCHES.map(({ label, time, icon }) => (
               <div key={label} className="group flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-[#fffaf5] hover:bg-brand-50 transition-colors">

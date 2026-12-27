@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  FiX, FiHome, FiEdit3, FiInfo, FiBookOpen, FiUsers, FiAward, FiImage, FiPhone, FiArrowRight, FiLogIn, FiPhoneCall,
+  FiX, FiHome, FiEdit3, FiInfo, FiBookOpen, FiUsers, FiAward, FiImage, FiPhone, FiArrowRight, FiLogIn, FiPhoneCall, FiTarget, FiTrendingUp, FiFileText,
 } from 'react-icons/fi';
 import oasisBannerLogo from '../assets/oasis_banner_new.png';
 import { getScrollY, subscribeScroll } from './home/scroll';
@@ -17,7 +17,15 @@ const NAV_LINKS = [
   { name: 'Contact', path: '/contact', icon: FiPhone },
 ];
 
-// Height of the announcement bar the navbar rests beneath before scrolling.
+// Only in the mobile drawer; the desktop bar is full
+const DRAWER_LINKS = [
+  ...NAV_LINKS,
+  { name: 'Scholarship Test', path: '/scholarship-test', icon: FiTarget },
+  { name: 'Rank Predictor', path: '/rank-predictor', icon: FiTrendingUp },
+  { name: 'Blog', path: '/blog', icon: FiFileText },
+];
+
+// Height of the announcement bar (home page only) the navbar rests beneath before scrolling.
 const TOP_OFFSET = 32;
 
 const Navbar = () => {
@@ -45,7 +53,7 @@ const Navbar = () => {
   }, [isOpen]);
 
   const scrolled = scrollY > 10;
-  const top = Math.max(0, TOP_OFFSET - scrollY);
+  const top = pathname === '/' ? Math.max(0, TOP_OFFSET - scrollY) : 0;
   const isActive = (path) => (path === '/' ? pathname === '/' : pathname.startsWith(path));
 
   return (
@@ -54,7 +62,7 @@ const Navbar = () => {
         style={{ top }}
         className={`fixed left-0 w-full z-[100] transition-[background-color,box-shadow,border-color] duration-500 ${
           scrolled
-            ? 'ui-glass !border-x-0 !border-t-0 border-b shadow-card'
+            ? 'bg-white/95 dark:bg-ink-950/95 backdrop-blur-xl border-b border-gray-100 dark:border-white/5 shadow-card'
             : 'bg-white dark:bg-ink-950 border-b border-gray-100 dark:border-white/5'
         }`}
       >
@@ -157,7 +165,7 @@ const Navbar = () => {
         </div>
 
         <nav className="flex-1 overflow-y-auto ui-scrollbar p-4 space-y-1">
-          {NAV_LINKS.map((link, i) => {
+          {DRAWER_LINKS.map((link, i) => {
             const active = isActive(link.path);
             const Icon = link.icon;
             return (

@@ -5,7 +5,7 @@ import config from '../../config';
 export const API = config.API_URL;
 export const BACKEND_ORIGIN = config.API_URL.replace(/\/api\/?$/, '');
 
-export const getToken = () => sessionStorage.getItem('token');
+export const getToken = () => localStorage.getItem('token');
 export const authHeaders = () => ({ Authorization: `Bearer ${getToken()}` });
 
 export const getTeacherId = () => {

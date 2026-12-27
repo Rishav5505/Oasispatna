@@ -3,7 +3,7 @@ import config from '../../config';
 // Backend origin (e.g. http://localhost:5002) used for static files under /uploads
 export const BACKEND_ORIGIN = config.API_URL.replace(/\/api\/?$/, '');
 
-export const authHeaders = () => ({ Authorization: `Bearer ${sessionStorage.getItem('token')}` });
+export const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
 
 // Turns stored file references into a usable URL.
 // - absolute URLs (http/https/data/blob) are returned unchanged

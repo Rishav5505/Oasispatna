@@ -11,6 +11,8 @@ dotenv.config();
 
 const jwt = require('jsonwebtoken');
 const JWT_SECRET = require('./utils/jwtSecret');
+const { jsonReplacer, unsignDeep, verify: verifyFileLink, isSafeName } = require('./utils/fileAccess');
+const { ensureLocal } = require('./utils/fileStore');
 
 // Register all models to avoid populate errors
 require('./models/User');
@@ -37,6 +39,8 @@ require('./models/OnlineTest');
 require('./models/TestResult');
 require('./models/Doubt');
 require('./models/SignupVerification');
+require('./models/ScholarshipAttempt');
+require('./models/StudyPlan');
 
 const app = express();
 
@@ -53,7 +57,18 @@ const io = new Server(server, {
 });
 
 app.use(cors());
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({
+  limit: '2mb',
+  // Razorpay signs the exact bytes it sent, so keep them for the webhook
+  verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/fees/razorpay/webhook')) req.rawBody = buf; }
+}));
+
+// Uploaded files are only reachable through signed links (see utils/fileAccess)
+app.set('json replacer', jsonReplacer);
+app.use((req, res, next) => {
+  if (req.body && !req.rawBody) req.body = unsignDeep(req.body);
+  next();
+});
 
 // Inject Socket.io into request
 app.use((req, res, next) => {
@@ -67,8 +82,23 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+const serveUpload = async (req, res) => {
+  const { sig, exp, name } = req.params;
+  if (!isSafeName(name) || !verifyFileLink(name, exp, sig)) {
+    return res.status(403).json({ message: 'This file link is invalid or has expired. Please reload the page.' });
+  }
+  try {
+    const full = await ensureLocal(name, uploadsDir);
+    if (!full) return res.status(404).json({ message: 'File not found' });
+    res.set({ 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+    res.sendFile(full);
+  } catch (err) {
+    console.error('Error serving upload:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+app.get(['/uploads/:sig/:exp/:name', '/api/uploads/:sig/:exp/:name'], serveUpload);
+app.use(['/uploads', '/api/uploads'], (req, res) => res.status(403).json({ message: 'Access denied' }));
 
 // Connect to MongoDB
 const dbUri = process.env.MONGO_URI || 'mongodb://localhost:27017/coaching-institute';
@@ -78,7 +108,11 @@ mongoose.connect(dbUri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-  .then(() => console.log(`✅ MongoDB connected to: ${host}`))
+  .then(() => {
+    console.log(`✅ MongoDB connected to: ${host}`);
+    // Index builds run in the background; a failure (e.g. existing duplicates) must be visible in the logs
+    Object.values(mongoose.models).forEach(m => m.init().catch(e => console.error(`⚠️ Index build failed for ${m.modelName}:`, e.message)));
+  })
   .catch(err => {
     console.log(`❌ MongoDB Connection Error (${host}):`, err.message);
   });
@@ -155,6 +189,8 @@ app.use('/api/finance', require('./routes/finance'));
 app.use('/api/calendar', require('./routes/calendar'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/push', require('./routes/push'));
+app.use('/api/scholarship', require('./routes/scholarship'));
+app.use('/api/study-plan', require('./routes/studyPlan'));
 
 // Fallback error handler (e.g. malformed JSON bodies)
 app.use((err, req, res, next) => {

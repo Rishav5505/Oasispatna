@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+import Object3D from '../../components/three/Object3D';
+import { TiltCard } from '../../components/home/fx';
+import { Reveal } from '../../components/ui/Motion';
 import { FaBookmark, FaClock, FaCheckCircle, FaRocket, FaGraduationCap, FaAngleRight, FaTimes } from 'react-icons/fa';
 import config from '../../config';
 
@@ -36,7 +40,7 @@ const Courses = () => {
       features: ['School Examination Excellence', 'NTSE Selection focus', 'Junior Science Olympiad', 'Maths Olympiad Prep'],
       price: 'Contact for Fee',
       icon: <FaRocket />,
-      gradient: 'from-slate-800 to-slate-900',
+      gradient: 'from-ink-900 to-ink-950',
       popular: false
     },
     {
@@ -56,7 +60,7 @@ const Courses = () => {
       features: ['Board Exam Excellence', 'Science & Maths Olympiads', 'JEE/NEET Foundation', 'Higher Level Problem Solving'],
       price: 'Contact for Fee',
       icon: <FaBookmark />,
-      gradient: 'from-slate-700 to-slate-800',
+      gradient: 'from-ink-800 to-ink-900',
       popular: false
     },
     {
@@ -66,7 +70,7 @@ const Courses = () => {
       features: ['Top Ranks in JEE Main/Adv', 'School Exam Excellence', 'Solid JEE/NEET/Olympiad Foundation', 'Advanced Study Material'],
       price: 'Contact for Fee',
       icon: <FaRocket />,
-      gradient: 'from-orange-500 to-yellow-500',
+      gradient: 'from-orange-400 to-orange-600',
       popular: true
     },
     {
@@ -115,7 +119,7 @@ const Courses = () => {
       } else {
         setFormStatus({ message: data.message || 'Submission failed. Please try again.', type: 'error' });
       }
-    } catch (err) {
+    } catch {
       setFormStatus({ message: '❌ Connection error. Please try again later.', type: 'error' });
     } finally {
       setIsSubmitting(false);
@@ -123,36 +127,21 @@ const Courses = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
+    <div className="home-3d min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative py-20 bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-600/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
-          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-500/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
-        </div>
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <span className="text-orange-600 font-bold uppercase tracking-widest text-[11px] mb-6 block bg-orange-600/10 w-fit mx-auto px-4 py-1.5 rounded-full border border-orange-600/20">
-            Explore Our Programs
-          </span>
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight">
-            Transform Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-400">IIT Journey</span>
-          </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed font-medium">
-            Industry-leading mentorship combined with technology-driven learning to ensure your success in JEE.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Explore our programs" title="Transform your" highlight="IIT journey" subtitle="Industry-leading mentorship combined with technology-driven learning to ensure your success in JEE." visual={<Object3D kind="books" className="h-56 lg:h-80 -my-4" />} overlap />
 
       {/* Courses Grid */}
       <section className="py-16 relative -mt-12 z-20">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
             {courses.map((course, index) => (
-              <div key={index} className={`relative group bg-white rounded-[2rem] p-8 shadow-2xl hover:shadow-orange-200/50 transition-all duration-500 border border-orange-100 flex flex-col h-full ${course.popular ? 'ring-4 ring-orange-500 ring-offset-8 ring-offset-[#fffaf5]' : ''}`}>
+              <Reveal key={index} delay={(index % 3) * 90} className="h-full">
+              <TiltCard className="h-full rounded-[2rem]">
+              <div className={`relative group bg-white rounded-[2rem] p-8 shadow-xl border border-orange-100 flex flex-col h-full ${course.popular ? 'ring-4 ring-orange-500 ring-offset-4 ring-offset-[#fffaf5]' : ''}`}>
                 {course.popular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-1.5 rounded-xl text-[9px] font-bold uppercase tracking-widest shadow-xl border border-white/10">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-ink-950 text-white px-6 py-1.5 rounded-xl text-[9px] font-bold uppercase tracking-widest shadow-xl border border-white/10">
                     ⭐ Most Popular
                   </div>
                 )}
@@ -191,42 +180,44 @@ const Courses = () => {
                   </div>
                   <button
                     onClick={() => handleEnrollClick(course.title)}
-                    className={`w-full py-4 rounded-2xl font-bold uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all duration-500 ${course.popular ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-2xl shadow-orange-900/20' : 'bg-slate-900 text-white hover:bg-slate-800 shadow-xl'}`}
+                    className={`w-full py-4 rounded-2xl font-bold uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all duration-500 ${course.popular ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-2xl shadow-orange-900/20' : 'bg-ink-950 text-white hover:bg-orange-600 shadow-xl'}`}
                   >
                     Enroll Now <FaAngleRight className="group-hover:translate-x-2 transition-transform" />
                   </button>
                 </div>
               </div>
+              </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* Enrolment Process */}
-      <section className="py-32 bg-white relative overflow-hidden">
+      <section className="py-16 md:py-24 bg-white relative overflow-hidden">
         <div className="container mx-auto px-6">
           <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-20">
+            <Reveal className="text-center mb-14 md:mb-20">
               <span className="text-orange-600 font-bold uppercase tracking-widest text-[11px] mb-3 block">Admission Guide</span>
               <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4 tracking-tight">How to <span className="text-orange-600 underline decoration-8 decoration-orange-600/20">Join Oasis</span></h2>
               <p className="text-gray-500 text-xl font-medium">Your step-by-step path to academic excellence</p>
-            </div>
+            </Reveal>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-12 relative">
               {/* Connector line for desktop */}
-              <div className="hidden md:block absolute top-[25%] left-0 w-full h-0.5 bg-orange-100 -z-0"></div>
+              <Reveal as="span" delay={200} className="page-steps-line hidden md:block absolute top-8 left-[12%] right-[12%]" />
               {[
                 { step: "01", title: "Enquiry", desc: "Talk to our expert counselors" },
                 { step: "02", title: "Demo Class", desc: "Experience our IIT alumni teaching" },
                 { step: "03", title: "Admission", desc: "Submit documentation & fees" },
                 { step: "04", title: "Batch Start", desc: "Begin your success journey" }
               ].map((s, idx) => (
-                <div key={idx} className="relative text-center group">
+                <Reveal key={idx} delay={idx * 180} className="relative text-center group">
                   <div className="w-16 h-16 bg-white border-2 border-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-6 text-xl font-bold text-orange-600 shadow-xl group-hover:bg-orange-600 group-hover:text-white transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 z-10 relative">
                     {s.step}
                   </div>
                   <h4 className="text-xl font-bold text-gray-900 mb-3 tracking-tight uppercase tracking-widest text-[11px]">{s.title}</h4>
                   <p className="text-gray-500 text-sm font-medium leading-relaxed px-4">{s.desc}</p>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -236,18 +227,19 @@ const Courses = () => {
       {/* Enquiry Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-md transition-opacity" onClick={() => setIsModalOpen(false)}></div>
-          <div className="relative bg-white rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in zoom-in duration-500 border border-orange-100">
-            <div className="bg-slate-900 p-10 text-white relative border-b border-white/5 overflow-hidden">
+          <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-md transition-opacity" onClick={() => setIsModalOpen(false)}></div>
+          <div className="relative bg-white rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden page-modal border border-orange-100">
+            <div className="bg-ink-950 p-10 text-white relative border-b border-white/5 overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-orange-600/20 rounded-full blur-[40px]"></div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="absolute top-8 right-8 text-white/40 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-xl"
+                aria-label="Close"
+                className="absolute top-8 right-8 text-white/80 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-xl"
               >
                 <FaTimes size={20} />
               </button>
               <h3 className="text-4xl font-bold mb-2 tracking-tight">Admission Enquiry</h3>
-              <p className="text-gray-400 font-medium uppercase tracking-widest text-[10px]">Course: <span className="text-orange-500">{selectedCourseName}</span></p>
+              <p className="text-white/90 font-medium uppercase tracking-widest text-[10px]">Course: <span className="text-white font-bold">{selectedCourseName}</span></p>
             </div>
 
             <form onSubmit={handleSubmit} className="p-10 space-y-6">

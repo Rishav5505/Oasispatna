@@ -132,41 +132,10 @@ router.get('/courses', async (req, res) => {
     }
 });
 
-// Get testimonials (static for now)
-router.get('/testimonials', async (req, res) => {
-    try {
-        const testimonials = [
-            {
-                id: 1,
-                parentName: 'Mrs. Sunita Sharma',
-                studentName: 'Rahul Sharma',
-                achievement: 'JEE Advanced AIR 247, IIT Delhi',
-                quote: 'Oasis provided the perfect environment for my son to excel. The faculty is exceptional and the ERP system helped me track his progress daily.',
-                rating: 5,
-            },
-            {
-                id: 2,
-                parentName: 'Mr. Rajesh Kumar',
-                studentName: 'Priya Kumar',
-                achievement: 'JEE Main AIR 589, NIT Patna',
-                quote: 'The personalized attention and regular parent-teacher meetings made all the difference. Highly recommend Oasis for serious JEE aspirants.',
-                rating: 5,
-            },
-            {
-                id: 3,
-                parentName: 'Mrs. Anjali Singh',
-                studentName: 'Amit Singh',
-                achievement: 'JEE Advanced AIR 412, IIT Bombay',
-                quote: 'Excellent coaching with great infrastructure. The online parent dashboard is a game-changer for tracking attendance and performance.',
-                rating: 5,
-            },
-        ];
-
-        res.json(testimonials);
-    } catch (err) {
-        console.error('Error fetching testimonials:', err);
-        res.status(500).json({ message: 'Server error' });
-    }
-});
+// Testimonials for the homepage. Add only real students, with their permission, in this shape:
+// { id, parentName, studentName, achievement: 'JEE Main 98.2 percentile, NIT Patna', quote, rating: 5 }
+// The homepage hides the section while the list is empty.
+const TESTIMONIALS = [];
+router.get('/testimonials', (req, res) => res.json(TESTIMONIALS));
 
 module.exports = router;

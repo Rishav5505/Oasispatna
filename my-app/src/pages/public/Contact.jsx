@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+import Object3D from '../../components/three/Object3D';
+import { TiltCard } from '../../components/home/fx';
+import { Reveal } from '../../components/ui/Motion';
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaWhatsapp, FaQuestionCircle, FaChevronDown, FaPaperPlane } from 'react-icons/fa';
 import config from '../../config';
 
@@ -32,7 +36,7 @@ const Contact = () => {
     {
       icon: <FaPhoneAlt />,
       title: 'Call Support',
-      details: ['9905424369', '8825198919'],
+      details: [['9905424369', 'tel:+919905424369'], ['8825198919', 'tel:+918825198919']],
       sub: 'Mon-Sat, 9AM-6PM',
       color: 'bg-orange-600',
       shadow: 'shadow-orange-200'
@@ -40,15 +44,15 @@ const Contact = () => {
     {
       icon: <FaEnvelope />,
       title: 'Email Address',
-      details: ['www.oasisjeeclasses.com', 'admission@oasisjeeclasses.com'],
+      details: [['admission@oasisjeeclasses.com', 'mailto:admission@oasisjeeclasses.com'], ['www.oasisjeeclasses.com', 'https://www.oasisjeeclasses.com']],
       sub: '24/7 Response Time',
-      color: 'bg-slate-900',
+      color: 'bg-ink-950',
       shadow: 'shadow-slate-200'
     },
     {
       icon: <FaMapMarkerAlt />,
       title: 'Campus Location',
-      details: ['Union Bank building near saguna more,', 'Danapur patna - 801503'],
+      details: [['Union Bank building near saguna more,'], ['Danapur patna - 801503']],
       sub: 'Visit for Admission',
       color: 'bg-orange-700',
       shadow: 'shadow-orange-200'
@@ -63,48 +67,34 @@ const Contact = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
+    <div className="home-3d min-h-screen bg-[#fffaf5] flex flex-col selection:bg-orange-500 selection:text-white">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative py-20 bg-slate-900 overflow-hidden text-center">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-600/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
-          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-500/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
-        </div>
-
-        <div className="container mx-auto px-6 relative z-10">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-orange-600/10 border border-orange-600/20 text-orange-400 text-xs font-bold tracking-widest uppercase mb-6">
-            Get In Touch
-          </span>
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight">
-            How Can We <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-400">Help You?</span>
-          </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed font-medium">
-            Have questions about admissions, batches, or scholarships? Our expert counselors are ready to help you navigate your IIT journey.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Get in touch" title="How can we" highlight="help you?" subtitle="Have questions about admissions, batches, or scholarships? Our expert counselors are ready to help you navigate your IIT journey." visual={<Object3D kind="pin" className="h-56 lg:h-80 -my-4" />} overlap />
 
       {/* Quick Contact Bar */}
       <section className="relative z-20 -mt-12 mb-12">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {contactMethods.map((method, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-[2rem] shadow-2xl border border-orange-100 hover:-translate-y-2 transition-all duration-500 group">
+              <Reveal key={idx} delay={idx * 100} className="h-full">
+              <TiltCard max={12} className="h-full rounded-[2rem]">
+              <div className="h-full bg-white p-6 rounded-[2rem] shadow-xl border border-orange-100 group">
                 <div className={`w-12 h-12 ${method.color} text-white rounded-xl flex items-center justify-center text-xl mb-4 shadow-xl ${method.shadow} group-hover:scale-110 transition-transform`}>
                   {method.icon}
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 mb-1 truncate">{method.title}</h3>
                 <div className="space-y-1 mb-4">
-                  {method.details.map((detail, dIdx) => (
-                    <p key={dIdx} className="text-xs text-gray-600 font-medium truncate">{detail}</p>
+                  {method.details.map(([text, href]) => (
+                    <p key={text} className="text-sm text-gray-600 font-medium break-words">{href ? <a href={href} className="hover:text-brand-600">{text}</a> : text}</p>
                   ))}
                 </div>
                 <div className="pt-3 border-t border-orange-50">
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{method.sub}</span>
                 </div>
               </div>
+              </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -116,7 +106,7 @@ const Contact = () => {
           <div className="grid lg:grid-cols-12 gap-16 items-start">
 
             {/* Left: Detailed Info & Engagement */}
-            <div className="lg:col-span-5 space-y-12">
+            <Reveal className="lg:col-span-5 space-y-12">
               <div>
                 <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 tracking-tight">Our Support <br /><span className="text-orange-600">Headquarters</span></h2>
                 <p className="text-lg text-gray-600 leading-relaxed mb-8 font-medium">
@@ -126,12 +116,11 @@ const Contact = () => {
               </div>
 
               <div className="grid grid-cols-1 gap-6">
-                <div className="bg-slate-900 p-6 rounded-[2rem] text-white shadow-2xl overflow-hidden relative group border border-white/5">
-                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                <div className="bg-ink-950 p-6 rounded-[2rem] text-white shadow-2xl overflow-hidden relative group border border-white/5">
                   <FaWhatsapp className="absolute bottom-[-10%] right-[-5%] text-[8rem] opacity-5 group-hover:scale-110 transition-transform duration-500" />
                   <div className="relative z-10">
                     <h3 className="text-xl font-bold mb-3 tracking-tight">Instant Support</h3>
-                    <p className="text-gray-400 mb-6 max-w-xs font-medium text-sm">Chat with our admission experts directly on WhatsApp for immediate queries.</p>
+                    <p className="text-white/90 mb-6 max-w-xs font-medium text-sm">Chat with our admission experts directly on WhatsApp for immediate queries.</p>
                     <a href="https://wa.me/919905424369" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#128C7E] px-6 py-3.5 rounded-xl font-bold transition-all shadow-xl hover:-translate-y-1 active:scale-95 text-[11px] uppercase tracking-widest">
                       <FaWhatsapp className="text-xl" /> Message WhatsApp
                     </a>
@@ -149,10 +138,10 @@ const Contact = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
             {/* Right: Premium Form Card */}
-            <div className="lg:col-span-7">
+            <Reveal delay={120} className="lg:col-span-7">
               <div className="bg-white rounded-[2rem] shadow-2xl p-8 md:p-10 border border-orange-100 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50/50 rounded-bl-[100px] pointer-events-none"></div>
 
@@ -248,7 +237,7 @@ const Contact = () => {
                   </button>
                 </form>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -258,7 +247,7 @@ const Contact = () => {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="grid lg:grid-cols-2 gap-20">
             {/* Map Column */}
-            <div className="order-2 lg:order-1">
+            <Reveal className="order-2 lg:order-1">
               <div className="mb-10">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center gap-4 tracking-tight">
                   <div className="w-1.5 h-8 bg-orange-600 rounded-full"></div>
@@ -278,13 +267,13 @@ const Contact = () => {
                   title="Oasis Location"
                 ></iframe>
               </div>
-            </div>
+            </Reveal>
 
             {/* FAQ Column */}
-            <div className="order-1 lg:order-2">
+            <Reveal delay={120} className="order-1 lg:order-2">
               <div className="mb-10">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center gap-4 tracking-tight">
-                  <div className="w-1.5 h-8 bg-slate-900 rounded-full"></div>
+                  <div className="w-1.5 h-8 bg-ink-950 rounded-full"></div>
                   Common Questions
                 </h2>
                 <p className="text-gray-500 font-medium">Quick answers to frequently asked admission queries.</p>
@@ -307,16 +296,16 @@ const Contact = () => {
                 ))}
               </div>
 
-              <a href="/#demo-form" className="mt-10 p-8 bg-slate-900 rounded-[2.5rem] text-white shadow-2xl flex items-center justify-between group hover:bg-orange-600 transition-all duration-500 cursor-pointer border border-white/5">
+              <a href="/#demo-form" className="mt-10 p-8 bg-ink-950 rounded-[2.5rem] text-white shadow-2xl flex items-center justify-between group hover:bg-orange-600 transition-all duration-500 cursor-pointer border border-white/5">
                 <div>
                   <h4 className="font-bold text-xl mb-1 tracking-tight">Still confused?</h4>
-                  <p className="text-gray-400 group-hover:text-orange-50 transition-colors font-medium">Call us for a 1-on-1 counselor session.</p>
+                  <p className="text-white/90 group-hover:text-orange-50 transition-colors font-medium">Call us for a 1-on-1 counselor session.</p>
                 </div>
-                <div className="text-4xl translate-x-0 group-hover:translate-x-2 transition-transform duration-500 text-orange-500 group-hover:text-white">
+                <div className="text-4xl translate-x-0 group-hover:translate-x-2 transition-transform duration-500 text-white group-hover:text-white">
                   →
                 </div>
               </a>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

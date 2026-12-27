@@ -62,9 +62,9 @@ const AIFloatingBuddy = () => {
         return (
             <button
                 onClick={() => setIsOpen(true)}
-                className="fixed bottom-4 right-3 w-12 h-12 md:bottom-6 md:right-6 md:w-16 md:h-16 bg-gradient-to-br from-orange-500 to-orange-700 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-[9999] group animate-bounce"
+                className="fixed bottom-4 right-3 w-12 h-12 md:bottom-6 md:right-6 md:w-14 md:h-14 bg-gradient-to-br from-orange-500 to-orange-700 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-[9999] group"
             >
-                <FaRobot className="text-2xl md:text-3xl group-hover:rotate-12 transition-transform" />
+                <FaRobot className="text-2xl group-hover:rotate-12 transition-transform" />
                 <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-900 rounded-full border-2 border-white animate-pulse"></span>
             </button>
         );
@@ -73,7 +73,7 @@ const AIFloatingBuddy = () => {
     return (
         <div className={`fixed z-[9999] transition-all duration-300 ${isMinimized ? 'bottom-6 right-6 w-72 h-14' : 'bottom-6 right-6 w-80 md:w-96 h-[500px] md:h-[600px]'} flex flex-col bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden border border-orange-100/50`}>
             {/* Header */}
-            <div className="bg-gradient-to-r from-orange-600 via-orange-500 to-slate-900 p-4 flex items-center justify-between text-white shrink-0">
+            <div className="bg-gradient-to-r from-orange-600 via-orange-500 to-brand-700 p-4 flex items-center justify-between text-white shrink-0">
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                         <FaRobot className="text-lg" />

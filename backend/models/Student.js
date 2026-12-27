@@ -14,4 +14,8 @@ const studentSchema = new mongoose.Schema({
   totalFee: { type: Number, default: 0 },
 }, { timestamps: true });
 
+studentSchema.index({ userId: 1 });
+studentSchema.index({ parentId: 1 });
+studentSchema.index({ classId: 1, batchId: 1 });
+
 module.exports = mongoose.model('Student', studentSchema);

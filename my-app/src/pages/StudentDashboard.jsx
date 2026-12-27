@@ -40,6 +40,8 @@ const StudyTimer = lazy(() => import('../components/student/StudyTimer'));
 const Bookmarks = lazy(() => import('../components/student/Bookmarks'));
 const Homework = lazy(() => import('../components/student/Homework'));
 const EventCalendar = lazy(() => import('../components/common/EventCalendar'));
+const RankTab = lazy(() => import('../components/student/RankTab'));
+const StudyPlan = lazy(() => import('../components/student/StudyPlan'));
 const LeaveRequests = lazy(() => import('../components/common/LeaveRequests'));
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -143,7 +145,7 @@ const StudentDashboard = () => {
 
       // Socket.io for Real-time Notifications
       // Server verifies the JWT (handshake auth or 'join' event) and joins room = our user id
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const socket = io(config.API_URL.replace('/api', ''), { auth: { token } });
       socket.on('connect', () => socket.emit('join', token));
 
@@ -171,7 +173,7 @@ const StudentDashboard = () => {
     setScheduleLoading(true);
     setScheduleError('');
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/schedule/student/${studentDocId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -193,7 +195,7 @@ const StudentDashboard = () => {
     setLoading(true);
     try {
       // Get token from localStorage
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) {
         console.error('No token found');
         setLoading(false);
@@ -215,7 +217,7 @@ const StudentDashboard = () => {
         // If auth fails (401) or user not found (404 - e.g. deleted), logout
         if (err.response?.status === 401 || err.response?.status === 404) {
           notify('Session expired or user not found. Please login again.');
-          sessionStorage.removeItem('token');
+          localStorage.removeItem('token');
           window.location.href = '/login';
           return;
         }
@@ -229,7 +231,6 @@ const StudentDashboard = () => {
         setStudent(studentData);
       } catch (err) {
         if (err.response?.status === 404) {
-          console.log('Student record not found, using profile data only');
           // No student record yet, which is fine
         } else {
           console.error('Error fetching student details:', err);
@@ -256,10 +257,10 @@ const StudentDashboard = () => {
 
       const results = await Promise.allSettled(requests);
 
-      // Surface failures (ignore 404s, which just mean "no data yet")
+      // Surface failures. 404 means no data yet; 403 on the summary (6) means it is not published yet
       const sectionNames = ['attendance', 'marks', 'fees', 'study material', 'notices', 'notifications', 'report summary', 'exams'];
       const failed = results
-        .map((r, i) => (r.status === 'rejected' && r.reason?.response?.status !== 404 ? sectionNames[i] : null))
+        .map((r, i) => (r.status === 'rejected' && r.reason?.response?.status !== 404 && !(i === 6 && r.reason?.response?.status === 403) ? sectionNames[i] : null))
         .filter(Boolean);
       if (failed.length > 0) {
         toast.error(`Couldn't load ${failed.join(', ')}. Please refresh to try again.`, { id: 'dashboard-load-error' });
@@ -326,7 +327,7 @@ const StudentDashboard = () => {
     if (!photoFile) return;
     setUploadingPhoto(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const formData = new FormData();
       formData.append('profilePhoto', photoFile);
       formData.append('name', editForm.name);
@@ -362,12 +363,8 @@ const StudentDashboard = () => {
 
   const handleSaveProfile = async () => {
     try {
-      console.log('Saving profile data:', editForm);
-      console.log('Photo file:', photoFile);
-
-      // Get token from sessionStorage
-      const token = sessionStorage.getItem('token');
-      console.log('Token from sessionStorage:', token);
+      // Get token from localStorage
+      const token = localStorage.getItem('token');
 
       if (!token) {
         notify('You are not logged in. Please login again.');
@@ -384,14 +381,12 @@ const StudentDashboard = () => {
       }
 
       // Update user data first
-      console.log('Updating user data...');
       const userResponse = await axios.put(`${config.API_URL}/auth/me`, userFormData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}`,
         },
       });
-      console.log('User update response:', userResponse.data);
 
       // Update student data
       const studentData = {
@@ -401,14 +396,12 @@ const StudentDashboard = () => {
         dob: editForm.dob,
         admissionDate: editForm.admissionDate
       };
-      console.log('Updating student data:', studentData);
 
-      const studentResponse = await axios.put(`${config.API_URL}/users/students/${user.id}`, studentData, {
+      await axios.put(`${config.API_URL}/users/students/${user.id}`, studentData, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
-      console.log('Student update response:', studentResponse.data);
 
       setEditMode(false);
       setPhotoFile(null);
@@ -428,7 +421,7 @@ const StudentDashboard = () => {
 
   const handleClassSelection = async (classId) => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.put(`${config.API_URL}/users/students/${user.id}`, { classId }, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -448,7 +441,7 @@ const StudentDashboard = () => {
 
   const handleBatchSelection = async (batchId) => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.put(`${config.API_URL}/users/students/${user.id}`, { batchId }, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -889,6 +882,8 @@ const StudentDashboard = () => {
     homework: <Homework studentId={student._id} />,
     practice: <DailyPractice onXpChange={bumpXp} onNavigate={setActiveView} />,
     mistakes: <MistakeNotebook />,
+    plan: <StudyPlan onNavigate={setActiveView} />,
+    rank: <RankTab studentId={studentId} />,
     study: <StudyTimer onXpChange={bumpXp} />,
     syllabus: <SyllabusTracker />,
     leaderboard: <Leaderboard stats={xpStats} />,

@@ -50,12 +50,12 @@ const BatchQuiz = ({ onPick, topFill = '#fffaf5', bottomFill = '#ffffff' }) => {
       <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-ink-950/25 blur-3xl pointer-events-none" />
       <div className="absolute inset-0 opacity-[0.08] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-7 md:py-8 grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
         <Reveal>
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold uppercase tracking-[0.18em]">
-            <span className="home-wiggle" aria-hidden="true">🤔</span> Batch finder
+            Batch finder
           </span>
-          <h2 className="mt-4 text-3xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-[1.1] text-balance">
+          <h2 className="mt-4 text-3xl sm:text-4xl font-black tracking-tight leading-[1.1] text-balance">
             Which batch is <span className="underline decoration-white/40 decoration-4 underline-offset-8">right for me?</span>
           </h2>
           <p className="mt-4 text-white/85 text-base md:text-lg max-w-md">
@@ -69,7 +69,7 @@ const BatchQuiz = ({ onPick, topFill = '#fffaf5', bottomFill = '#ffffff' }) => {
         </Reveal>
 
         <Reveal delay={120}>
-          <div className="relative rounded-[1.75rem] bg-white text-ink-950 p-6 md:p-8 shadow-2xl min-h-[17rem]" aria-live="polite">
+          <div className="relative rounded-[1.75rem] bg-white text-ink-950 p-5 md:p-6 shadow-2xl min-h-[15.5rem]" aria-live="polite">
             {step === 1 && (
               <Step n={1} title="Which class are you going to?">
                 <div className="grid grid-cols-3 gap-2.5">
@@ -110,7 +110,7 @@ const BatchQuiz = ({ onPick, topFill = '#fffaf5', bottomFill = '#ffffff' }) => {
 
             {step === 3 && (
               <div className="home-pop">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600">🎉 Your perfect match</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-600">Your match</p>
                 <div className="mt-3 flex items-center gap-4">
                   <span className="shrink-0 w-16 h-16 rounded-2xl bg-ink-950 text-white flex flex-col items-center justify-center leading-none">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-brand-300">Class</span>

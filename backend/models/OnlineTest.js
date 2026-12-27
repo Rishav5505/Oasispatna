@@ -24,6 +24,8 @@ const onlineTestSchema = new mongoose.Schema({
     }],
     // Full mock tests (e.g. JEE Main): sections reference question indexes
     isMock: { type: Boolean, default: false },
+    // Shown publicly as the scholarship test (and hidden from the class's own test list)
+    isScholarship: { type: Boolean, default: false },
     pattern: { type: String, enum: ['custom', 'jee_main'], default: 'custom' },
     sections: [{
         name: { type: String, required: true },

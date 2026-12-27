@@ -10,4 +10,7 @@ const marksSchema = new mongoose.Schema({
   remarks: { type: String },
 }, { timestamps: true });
 
+marksSchema.index({ studentId: 1, examId: 1 });
+marksSchema.index({ examId: 1, subjectId: 1 });
+
 module.exports = mongoose.model('Marks', marksSchema);

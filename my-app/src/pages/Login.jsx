@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useNavigate, Link, Navigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { FiMail, FiLock, FiKey, FiArrowLeft } from 'react-icons/fi';
@@ -18,13 +18,10 @@ const Login = () => {
   const [resetStep, setResetStep] = useState(1); // 1: Email, 2: OTP & New Password
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const { login } = useContext(AuthContext);
+  const { login, token } = useContext(AuthContext);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Clear any existing session to prevent stale state issues
-    sessionStorage.clear();
-
     const queryRole = searchParams.get('role');
     if (queryRole) setRole(queryRole);
   }, [searchParams]);
@@ -90,6 +87,9 @@ const Login = () => {
 
   const secondaryBtn = 'px-4 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-100 transition-colors';
   const primaryBtn = 'flex-1 bg-brand-500 text-white py-3 rounded-xl text-sm font-bold hover:bg-brand-600 disabled:opacity-60 transition-all flex items-center justify-center gap-2';
+
+  // Already signed in
+  if (token) return <Navigate to="/dashboard" replace />;
 
   return (
     <AuthShell>

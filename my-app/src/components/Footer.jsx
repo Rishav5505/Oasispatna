@@ -6,6 +6,7 @@ import { FiMapPin, FiPhone, FiGlobe, FiClock, FiArrowRight, FiArrowUp, FiNavigat
 import oasisBannerLogo from '../assets/oasis_banner_new.png';
 import { scrollToTop } from './home/scroll';
 
+// Links left as '#' are hidden until the real page address is added
 const SOCIALS = [
   { icon: FaFacebookF, path: '#', label: 'Facebook' },
   { icon: FaTwitter, path: '#', label: 'Twitter' },
@@ -13,7 +14,11 @@ const SOCIALS = [
   { icon: FaInstagram, path: '#', label: 'Instagram' },
 ];
 
-const QUICK_LINKS = ['Home', 'About', 'Courses', 'Faculty', 'Results', 'Contact'];
+const QUICK_LINKS = [
+  ['Home', '/'], ['About', '/about'], ['Courses', '/courses'], ['Faculty', '/faculty'], ['Results', '/results'], ['Contact', '/contact'],
+  ['Scholarship Test', '/scholarship-test'], ['Rank Predictor', '/rank-predictor'], ['Blog', '/blog'],
+  ['JEE in Danapur', '/jee-coaching-danapur'], ['NEET in Patna', '/neet-coaching-patna'],
+];
 
 const PROGRAMS = [
   'GROUND ZERO (Class 7)',
@@ -73,7 +78,7 @@ const Footer = ({ showCta = true }) => {
               Patna&apos;s premier coaching institute for IIT-JEE &amp; Foundation. Empowering minds, transforming futures since 2009.
             </p>
             <div className="flex gap-3">
-              {SOCIALS.map(({ icon, path, label }) => (
+              {SOCIALS.filter((s) => s.path !== '#').map(({ icon, path, label }) => (
                 <a
                   key={label}
                   href={path}
@@ -92,10 +97,10 @@ const Footer = ({ showCta = true }) => {
           <div className="lg:col-span-2">
             <ColumnTitle>Quick Links</ColumnTitle>
             <ul className="space-y-3">
-              {QUICK_LINKS.map((item) => (
-                <li key={item}>
+              {QUICK_LINKS.map(([item, path]) => (
+                <li key={path}>
                   <Link
-                    to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
+                    to={path}
                     className="group inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
                   >
                     <FiArrowRight className="w-3.5 h-3.5 -ml-5 opacity-0 group-hover:ml-0 group-hover:opacity-100 text-brand-500 transition-all" />
@@ -158,15 +163,15 @@ const Footer = ({ showCta = true }) => {
 
         {/* Bottom Bar */}
         <div className="py-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-5 text-sm">
-          <p className="text-gray-500 text-center md:text-left">
+          <p className="text-gray-400 text-center md:text-left">
             &copy; 2026 Oasis JEE Classes. All rights reserved.
             <span className="mx-2 hidden sm:inline text-white/10">|</span>
             <span className="hover:text-brand-400 cursor-pointer block sm:inline mt-2 sm:mt-0 transition-colors">Privacy Policy</span>
             <span className="mx-2 hidden sm:inline text-white/10">|</span>
             <span className="hover:text-brand-400 cursor-pointer block sm:inline mt-2 sm:mt-0 transition-colors">Terms of Service</span>
           </p>
-          <div className="flex items-center gap-4">
-            <span className="text-gray-600 text-xs">Made with ❤️ for the future engineers of India</span>
+          <div className="flex items-center gap-4 pr-14 2xl:pr-0">
+            <span className="text-gray-400 text-xs">Made with ❤️ for the future engineers of India</span>
             <button
               type="button"
               onClick={scrollToTop}

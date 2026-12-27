@@ -15,4 +15,9 @@ const feeSchema = new mongoose.Schema({
   rejectionReason: { type: String },
 }, { timestamps: true });
 
+feeSchema.index({ studentId: 1, status: 1 });
+feeSchema.index({ status: 1, createdAt: -1 });
+// The checkout page and the webhook can both report one payment: record it once
+feeSchema.index({ transactionId: 1 }, { name: 'uniq_razorpay_payment', unique: true, partialFilterExpression: { mode: 'Razorpay' } });
+
 module.exports = mongoose.model('Fee', feeSchema);

@@ -21,7 +21,7 @@ const QRScanner = ({ studentId }) => {
         navigator.geolocation.getCurrentPosition(async (position) => {
             const { latitude, longitude } = position.coords;
             try {
-                const authToken = sessionStorage.getItem('token');
+                const authToken = localStorage.getItem('token');
                 await axios.post(`${config.API_URL}/attendance/qr/mark`, {
                     qrToken,
                     lat: latitude,

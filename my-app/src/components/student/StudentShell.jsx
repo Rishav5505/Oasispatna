@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
     FiHome, FiCalendar, FiVideo, FiPlayCircle, FiClipboard, FiHelpCircle, FiCpu, FiBell, FiSearch,
     FiLogOut, FiMenu, FiX, FiMoreHorizontal, FiSun, FiMoon, FiChevronsLeft, FiChevronsRight, FiCornerDownLeft,
-    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend,
+    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend, FiTrendingUp, FiCheckSquare,
 } from 'react-icons/fi';
 import { useI18n } from '../../i18n/useI18n';
 import LanguageToggle from '../common/LanguageToggle';
@@ -28,8 +28,10 @@ const NAV_GROUPS = [
     { label: 'Practice', key: 'student.group.practice', items: [
         { id: 'practice', name: 'Daily Practice', key: 'student.nav.practice', short: 'DPP', shortKey: 'student.short.dpp', icon: FiZap, badge: true },
         { id: 'mistakes', name: 'Mistake Notebook', key: 'student.nav.mistakes', short: 'Mistakes', shortKey: 'student.short.mistakes', icon: FiBookOpen },
+        { id: 'plan', name: 'Study Plan', key: 'student.nav.plan', short: 'Plan', shortKey: 'student.short.plan', icon: FiCheckSquare },
         { id: 'study', name: 'Study Timer', key: 'student.nav.timer', short: 'Timer', shortKey: 'student.short.timer', icon: FiClock },
         { id: 'syllabus', name: 'Syllabus', key: 'student.nav.syllabus', short: 'Syllabus', shortKey: 'student.nav.syllabus', icon: FiList },
+        { id: 'rank', name: 'Rank Predictor', key: 'student.nav.rank', short: 'Rank', shortKey: 'student.short.rank', icon: FiTrendingUp },
         { id: 'leaderboard', name: 'XP & Leaderboard', key: 'student.nav.leaderboard', short: 'XP', shortKey: 'student.short.xp', icon: FiAward },
         { id: 'bookmarks', name: 'Bookmarks & Formulas', key: 'student.nav.bookmarks', short: 'Saved', shortKey: 'student.short.saved', icon: FiBookmark },
     ] },

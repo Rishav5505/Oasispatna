@@ -5,10 +5,13 @@
 
 const isDev = import.meta.env.MODE === 'development';
 
+// Optional override, e.g. VITE_API_URL=http://localhost:5102/api
+const API_URL = import.meta.env.VITE_API_URL || (isDev ? "http://localhost:5002/api" : "https://oasispatna.onrender.com/api");
+
 const config = {
     // Backend API URL
-    API_URL: isDev ? "http://localhost:5002/api" : "https://oasispatna.onrender.com/api",
-    SOCKET_URL: isDev ? "http://localhost:5002" : "https://oasispatna.onrender.com",
+    API_URL,
+    SOCKET_URL: API_URL.replace(/\/api\/?$/, ''),
 
     // Payment Gateway Configuration
     PAYMENT: {

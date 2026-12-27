@@ -18,6 +18,7 @@ import AddStudentModal from '../components/admin/AddStudentModal';
 import AcademicsManager from '../components/admin/AcademicsManager';
 import NoticeHistory from '../components/admin/NoticeHistory';
 import LeadsCRM from '../components/admin/LeadsCRM';
+import { ScholarshipResults, AlertSettings } from '../components/admin/ScholarshipResults';
 import {
   Pagination, SkeletonRows, EmptyRow, EmptyState, ConfirmDelete, ConfirmDialog, Modal, Avatar, Badge,
   ProgressRing, ProgressBar, PageHeader, SkeletonBlock, inputCls, labelCls,
@@ -85,7 +86,6 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [availableClasses, setAvailableClasses] = useState([]);
   const [availableSubjects, setAvailableSubjects] = useState([]);
-  const [availableBatches, setAvailableBatches] = useState([]);
   const [selectedResultClass, setSelectedResultClass] = useState('');
   const [selectedResultExam, setSelectedResultExam] = useState('');
   const [availableExams, setAvailableExams] = useState([]);
@@ -94,7 +94,7 @@ const AdminDashboard = () => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [viewingReportCard, setViewingReportCard] = useState(null);
   const [showAddExamModal, setShowAddExamModal] = useState(false);
-  const [examForm, setExamForm] = useState({ name: '', type: 'monthly', date: new Date().toISOString().split('T')[0], subjects: [] });
+  const [examForm, setExamForm] = useState({ name: '', type: 'monthly', date: new Date().toLocaleDateString('en-CA'), subjects: [] });
   const [stats, setStats] = useState({});
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [studentDetails, setStudentDetails] = useState({ attendance: [], marks: [] });
@@ -103,9 +103,7 @@ const AdminDashboard = () => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignForm, setAssignForm] = useState({ subjects: '', batches: '', classes: '' });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [profile, setProfile] = useState({});
-  const [editMode, setEditMode] = useState(false);
   const [editForm, setEditForm] = useState({ name: '', phone: '', email: '', address: '' });
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
@@ -186,7 +184,6 @@ const AdminDashboard = () => {
     // If auth is loading, do nothing yet
     if (authLoading) return;
 
-    console.log('AdminDashboard useEffect', { token: !!token, user });
     if (!token || user?.role !== 'admin') {
       setLoading(false);
       // We handle the UI return for access denied separately below
@@ -207,16 +204,13 @@ const AdminDashboard = () => {
 
     // Listen for new leads
     socket.on('new-lead', (newLead) => {
-      console.log('📣 New demo request received:', newLead);
       setLeads(prev => [newLead, ...prev]);
 
       // Play notification sound
       try {
         const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-        audio.play();
-      } catch (err) {
-        console.log('Audio play failed:', err);
-      }
+        audio.play().catch(() => {});
+      } catch { /* sound is optional */ }
 
       // Auto-switch notification or toast could be added here
       notify(`New Demo Request from: ${newLead.name}`);
@@ -271,7 +265,7 @@ const AdminDashboard = () => {
 
   const fetchProfile = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/auth/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -294,7 +288,7 @@ const AdminDashboard = () => {
     if (!photoFile) return;
     setUploadingPhoto(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const formData = new FormData();
       formData.append('profilePhoto', photoFile);
       formData.append('name', editForm.name);
@@ -325,62 +319,22 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleEdit = () => {
-    setEditMode(!editMode);
-  };
-
-  const handleSave = async () => {
-    try {
-      const formData = new FormData();
-      formData.append('name', editForm.name);
-      formData.append('phone', editForm.phone);
-      formData.append('email', editForm.email);
-      formData.append('address', editForm.address);
-      if (photoFile) formData.append('profilePhoto', photoFile);
-
-      const res = await axios.put(`${config.API_URL}/auth/me`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
-        }
-      });
-      if (res.data.user) {
-        updateUser({
-          profilePhoto: res.data.user.profilePhoto,
-          name: res.data.user.name
-        });
-      }
-      setEditMode(false);
-      setPhotoFile(null);
-      setPhotoPreview(null);
-      fetchProfile();
-      notify('Profile updated successfully!');
-    } catch (err) {
-      console.error('Error updating profile:', err);
-      notify('Failed to update profile: ' + (err.response?.data?.message || 'Server error'));
-    }
-  };
-
   const fetchUsers = async () => {
-    console.log('Fetching users...');
     try {
       setLoading(true);
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/users`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      console.log('Users fetched:', res.data);
       setUsers(res.data);
       const parentUsers = res.data.filter(u => u.role === 'parent');
-      console.log('Parent Users Debug:', parentUsers);
       setParentList(parentUsers);
       fetchStats(res.data);
       fetchAllStudents(); // Fetch students with full populated data
       fetchTeacherAttendanceCount(); // Fetch teacher attendance
-      setError(null);
     } catch (err) {
       console.error('Error fetching users:', err);
-      setError(err.response?.data?.message || 'Failed to fetch users');
+      toastError(err, 'Failed to fetch users');
     } finally {
       setLoading(false);
     }
@@ -388,7 +342,7 @@ const AdminDashboard = () => {
 
   const fetchAllStudents = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/users/students/all`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -402,13 +356,13 @@ const AdminDashboard = () => {
 
   const fetchTeacherAttendanceCount = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/attendance/teacher/all`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
       // Filter for today's attendance
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toLocaleDateString('en-CA');
       const presentCount = res.data.filter(a => a.date.split('T')[0] === today && a.status === 'present').length;
 
       setStats(prev => ({ ...prev, presentTeachers: presentCount }));
@@ -419,16 +373,14 @@ const AdminDashboard = () => {
 
   const fetchMetadata = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const headers = { 'Authorization': `Bearer ${token}` };
-      const [classesRes, subjectsRes, batchesRes] = await Promise.all([
+      const [classesRes, subjectsRes] = await Promise.all([
         axios.get(`${config.API_URL}/users/classes`, { headers }),
-        axios.get(`${config.API_URL}/users/subjects`, { headers }),
-        axios.get(`${config.API_URL}/users/batches`, { headers })
+        axios.get(`${config.API_URL}/users/subjects`, { headers })
       ]);
       setAvailableClasses(classesRes.data);
       setAvailableSubjects(subjectsRes.data);
-      setAvailableBatches(batchesRes.data);
     } catch (err) {
       console.error('Error fetching metadata:', err);
     }
@@ -446,7 +398,7 @@ const AdminDashboard = () => {
   const fetchTests = async () => {
     setTestsLoading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/tests/all`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -462,7 +414,7 @@ const AdminDashboard = () => {
     setLoadingResults(true);
     setShowTestResultsModal(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/tests/${test._id}/results`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -478,7 +430,7 @@ const AdminDashboard = () => {
   const fetchLiveClasses = async () => {
     setLiveLoading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/live-classes/all`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -492,7 +444,7 @@ const AdminDashboard = () => {
 
   const fetchInsights = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/analytics/insights`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -511,7 +463,7 @@ const AdminDashboard = () => {
   const fetchLeads = async () => {
     setLeadsLoading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/leads`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -634,17 +586,14 @@ const AdminDashboard = () => {
   };
 
   const handleStudentClick = async (student) => {
-    console.log('Clicked student:', student);
     setSelectedStudent(student);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const headers = { 'Authorization': `Bearer ${token}` };
       const [attendanceRes, marksRes] = await Promise.all([
         axios.get(`${config.API_URL}/attendance/student/${student._id}`, { headers }),
         axios.get(`${config.API_URL}/marks/student/${student._id}`, { headers })
       ]);
-      console.log('Attendance:', attendanceRes.data);
-      console.log('Marks:', marksRes.data);
       setStudentDetails({ attendance: attendanceRes.data, marks: marksRes.data });
     } catch (err) {
       console.error('Error fetching student details:', err);
@@ -654,7 +603,7 @@ const AdminDashboard = () => {
   const handleAddTeacher = async (e) => {
     e.preventDefault();
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.post(`${config.API_URL}/users/teachers`, teacherForm, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -670,7 +619,7 @@ const AdminDashboard = () => {
   const handleUpdateTeacherAssignments = async (e) => {
     e.preventDefault();
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.put(`${config.API_URL}/users/teachers/${assignForm.teacherId}`, assignForm, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -697,7 +646,7 @@ const AdminDashboard = () => {
   const handleViewTeacherAttendance = async (teacher) => {
     setViewingAttendanceTeacher(teacher);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/attendance/teacher/all`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -716,7 +665,7 @@ const AdminDashboard = () => {
       return;
     }
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.post(`${config.API_URL}/users/link-parent`,
         { parentId: linkParentId, studentId: linkStudentId },
         { headers: { 'Authorization': `Bearer ${token}` } }
@@ -746,7 +695,7 @@ const AdminDashboard = () => {
     }
 
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) {
         notify('Session expired. Please login again.');
         window.location.href = '/login';
@@ -765,7 +714,7 @@ const AdminDashboard = () => {
       // Check if it's an authentication error
       if (err.response?.status === 401) {
         notify('Your session has expired. Please login again.');
-        sessionStorage.removeItem('token');
+        localStorage.removeItem('token');
         window.location.href = '/login';
         return;
       }
@@ -782,7 +731,7 @@ const AdminDashboard = () => {
       return;
     }
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await axios.delete(`${config.API_URL}/users/${userId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -824,7 +773,7 @@ const AdminDashboard = () => {
     [allStudents],
   );
 
-  const logout = () => { sessionStorage.removeItem('token'); window.location.href = '/login'; };
+  const logout = () => { localStorage.removeItem('token'); window.location.href = '/login'; };
   const askConfirm = (opts) => setConfirmState(opts);
   const myPhoto = photoUrl(user?.profilePhoto || profile?.profilePhoto);
   const newLeadCount = Math.max(summary.newLeads || 0, leads.filter(l => (l.status || 'new') === 'new').length);
@@ -1529,6 +1478,8 @@ const AdminDashboard = () => {
               </>
             )}
 
+            {activeTab === 'scholarship' && <ScholarshipResults />}
+
             {activeTab === 'admissions' && (
               <AdmissionsManager canApprove reloadKey={admissionsLiveKey} />
             )}
@@ -1774,7 +1725,6 @@ const AdminDashboard = () => {
                           className="sr-only peer"
                           checked={newNotice.sendEmail}
                           onChange={(e) => {
-                            console.log('Toggle Changed:', e.target.checked);
                             setNewNotice({ ...newNotice, sendEmail: e.target.checked });
                           }}
                         />
@@ -1883,6 +1833,7 @@ const AdminDashboard = () => {
                     </button>
                   </div>
                 </div>
+                <AlertSettings />
               </div>
             )}
           </div>

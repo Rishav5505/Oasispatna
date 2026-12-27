@@ -76,6 +76,70 @@ async function paidTotal(studentId) {
     return agg.length ? agg[0].total : 0;
 }
 
+// Constant-time HMAC-SHA256 check
+function validSignature(data, signature, secret) {
+    const a = Buffer.from(crypto.createHmac('sha256', secret).update(data).digest('hex'));
+    const b = Buffer.from(String(signature || ''));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Save a Razorpay payment once (unique index on transactionId), then send receipt + notifications
+async function recordRazorpayPayment(io, { student, paymentId, amount, submittedBy }) {
+    const already = await Fee.findOne({ transactionId: paymentId, mode: 'Razorpay' });
+    if (already) return already;
+
+    let fee;
+    try {
+        fee = await Fee.create({
+            studentId: student._id,
+            amount,
+            mode: 'Razorpay',
+            transactionId: paymentId,
+            type: 'Online Payment',
+            status: 'Paid',
+            submittedBy
+        });
+    } catch (e) {
+        if (e.code === 11000) return Fee.findOne({ transactionId: paymentId, mode: 'Razorpay' });
+        throw e;
+    }
+    await allocateFeeToPlan(fee);
+
+    // The money is recorded; a failing receipt must not turn this into an error
+    try {
+        const summary = await feeSummary(student._id, fee);
+        const { studentUserId, parents, emails } = await getFeeContacts(student);
+        if (emails.length > 0) {
+            sendFeeReceipt(emails, {
+                summary,
+                studentName: student.name,
+                fatherName: student.fatherName,
+                amount,
+                transactionId: paymentId,
+                date: new Date(),
+                mode: 'Online (Razorpay)',
+                type: 'Online Payment',
+                remarks: 'Auto-receipt for Razorpay transaction'
+            }).catch(e => console.error('Failed to send Razorpay receipt email:', e.message));
+        }
+        await notifyUser(io, studentUserId, {
+            title: 'Fee Payment Received',
+            message: `Payment of ₹${formatINR(amount)} received via Razorpay. Transaction ID: ${paymentId}.${balanceText(summary)}`,
+            type: 'fee'
+        });
+        for (const p of parents) {
+            await notifyUser(io, p._id, {
+                title: 'Fee Payment Confirmation',
+                message: `Payment of ₹${formatINR(amount)} confirmed for child ${student.name}.`,
+                type: 'fee'
+            });
+        }
+    } catch (e) {
+        console.error('Razorpay payment saved, but notifications failed:', e.message);
+    }
+    return fee;
+}
+
 // Create Razorpay Order
 router.post('/razorpay/create-order', auth, roleAuth('parent'), async (req, res) => {
     const { amount, studentId } = req.body;
@@ -106,7 +170,7 @@ router.post('/razorpay/create-order', auth, roleAuth('parent'), async (req, res)
 
 // Verify Razorpay Payment
 router.post('/razorpay/verify', auth, roleAuth('parent'), async (req, res) => {
-    const { orderId, paymentId, signature, studentId, amount } = req.body;
+    const { orderId, paymentId, signature, studentId } = req.body;
 
     try {
         // Never fall back to a placeholder secret
@@ -117,77 +181,57 @@ router.post('/razorpay/verify', auth, roleAuth('parent'), async (req, res) => {
             return res.status(400).json({ message: 'Missing payment details' });
         }
 
-        const student = await getAccessibleStudent(req, res, studentId);
-        if (!student) return;
-
-        // Verify Signature (constant-time compare)
-        const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-            .update(orderId + '|' + paymentId)
-            .digest('hex');
-        const a = Buffer.from(expected);
-        const b = Buffer.from(String(signature));
-        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        // Verify Signature
+        if (!validSignature(orderId + '|' + paymentId, signature, process.env.RAZORPAY_KEY_SECRET)) {
             return res.status(400).json({ message: 'Invalid payment signature' });
         }
 
-        // Idempotency: don't record the same payment twice
-        const already = await Fee.findOne({ transactionId: paymentId, mode: 'Razorpay' });
-        if (already) return res.json({ message: 'Payment verified and recorded', fee: already });
-
-        // Trust the order amount from Razorpay rather than the client-supplied amount
-        let paidAmount = Number(amount);
+        // Amount and student come from the order Razorpay holds, never from the browser
+        let order;
         try {
-            const order = await razorpay.orders.fetch(orderId);
-            if (order && order.amount) paidAmount = Number(order.amount) / 100;
+            order = await razorpay.orders.fetch(orderId);
         } catch (e) {
-            console.warn('Could not fetch Razorpay order to confirm amount, using client amount:', e.message);
+            console.error('Could not fetch Razorpay order', orderId, e.message || e.error);
+            return res.status(502).json({ message: 'Payment received, but it could not be confirmed yet. Please keep your payment ID: ' + paymentId });
         }
+        const student = await getAccessibleStudent(req, res, (order.notes && order.notes.studentId) || studentId);
+        if (!student) return;
 
-        const fee = new Fee({
-            studentId: student._id,
-            amount: paidAmount,
-            mode: 'Razorpay',
-            transactionId: paymentId,
-            type: 'Online Payment',
-            status: 'Paid',
-            submittedBy: req.user.id
+        const fee = await recordRazorpayPayment(req.io, {
+            student, paymentId, amount: Number(order.amount) / 100, submittedBy: req.user.id
         });
-        await fee.save();
-        await allocateFeeToPlan(fee);
-        const summary = await feeSummary(student._id, fee);
-
-        const { studentUserId, parents, emails } = await getFeeContacts(student);
-        if (emails.length > 0) {
-            sendFeeReceipt(emails, {
-                summary,
-                studentName: student.name,
-                fatherName: student.fatherName,
-                amount: paidAmount,
-                transactionId: paymentId,
-                date: new Date(),
-                mode: 'Online (Razorpay)',
-                type: 'Online Payment',
-                remarks: 'Auto-receipt for Razorpay transaction'
-            }).catch(e => console.error('Failed to send Razorpay receipt email:', e.message));
-        }
-
-        await notifyUser(req.io, studentUserId, {
-            title: 'Fee Payment Received',
-            message: `Payment of ₹${formatINR(paidAmount)} received via Razorpay. Transaction ID: ${paymentId}.${balanceText(summary)}`,
-            type: 'fee'
-        });
-        for (const p of parents) {
-            await notifyUser(req.io, p._id, {
-                title: 'Fee Payment Confirmation',
-                message: `Payment of ₹${formatINR(paidAmount)} confirmed for child ${student.name}.`,
-                type: 'fee'
-            });
-        }
-
         res.json({ message: 'Payment verified and recorded', fee });
     } catch (err) {
         console.error('Razorpay Verification Error:', err);
         res.status(500).json({ message: 'Payment verification failed' });
+    }
+});
+
+// Razorpay webhook (event: order.paid). Records the payment even if the parent closed the browser
+// before /razorpay/verify ran. Configure the same secret in the Razorpay dashboard and RAZORPAY_WEBHOOK_SECRET.
+router.post('/razorpay/webhook', async (req, res) => {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret) return res.status(503).json({ message: 'Webhook is not configured' });
+    if (!req.rawBody || !validSignature(req.rawBody, req.get('X-Razorpay-Signature'), secret)) {
+        return res.status(400).json({ message: 'Invalid signature' });
+    }
+    try {
+        if (req.body.event !== 'order.paid') return res.json({ ignored: true });
+        const { order, payment } = req.body.payload || {};
+        const studentId = order && order.entity && order.entity.notes && order.entity.notes.studentId;
+        const student = studentId ? await resolveStudent(studentId) : null;
+        if (!student || !payment || !payment.entity) {
+            // Not one of our fee orders; a retry would not help
+            console.error('Razorpay webhook: no student for order', order && order.entity && order.entity.id);
+            return res.json({ ignored: true });
+        }
+        await recordRazorpayPayment(req.io, {
+            student, paymentId: payment.entity.id, amount: Number(order.entity.amount) / 100
+        });
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Razorpay webhook error:', err);
+        res.status(500).json({ message: 'Server error' }); // Razorpay retries
     }
 });
 

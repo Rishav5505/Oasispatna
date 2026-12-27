@@ -2,7 +2,7 @@ import axios from 'axios';
 import config from '../../config';
 import { toast } from '../../utils/notify';
 
-const authHeaders = () => ({ Authorization: `Bearer ${sessionStorage.getItem('token')}` });
+const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
 
 // Thin axios wrapper for admin endpoints: api.get('/fees/pending') -> data
 export const api = {

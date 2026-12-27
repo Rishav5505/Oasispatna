@@ -48,6 +48,9 @@ Marketing site, online tests, live classes, QR attendance, fees, results and AI 
 - Courses with class picker (7th–12th), faculty flip-cards, toppers wall, events gallery, FAQ
 - **Free-demo booking** form → admin gets a real-time lead + the visitor gets a confirmation email
 - **AI Study Buddy** chat (Gemini) for doubts and site navigation, WhatsApp & call shortcuts
+- **Free scholarship test** (`/scholarship-test`): online test with instant score; every attempt becomes a lead
+- **JEE Main rank predictor** (`/rank-predictor`), local landing pages and a **blog**
+- **3D** atom scene and tilt cards (three.js, loaded only when needed)
 - **Online admission form** (`/admission`) with document upload & status check
 - Installable **PWA** with **push notifications**, **English / हिंदी** toggle, fully responsive
 
@@ -58,11 +61,12 @@ Marketing site, online tests, live classes, QR attendance, fees, results and AI 
 ### 🎓 Student portal
 - Dashboard with **streak 🔥**, progress rings & achievement badges
 - **Timetable** with live "Now / Next" class
-- **JEE-style online tests** — MCQ + numerical, negative marking, timer, question palette
+- **JEE-style online tests** — MCQ + numerical, negative marking, timer, question palette, shuffled questions, leaving the test is recorded
 - Results with **leaderboard / podium** & subject-wise analysis
 - **Live classes** (join = auto attendance) & **video library** with progress
 - **Daily Practice (DPP)** with XP, levels & weekly leaderboard
 - **Mistake Notebook** — every wrong answer saved for re-practice
+- **Study plan** — 7-day plan built from weak chapters · **rank predictor**
 - 📸 **AI Doubt Solver** — snap a photo, get a hint or full solution
 - Syllabus tracker, **Pomodoro study timer**, bookmarks & formula sheets, homework submission
 - **QR + GPS attendance** scan, doubts with image upload, AI buddy
@@ -89,7 +93,7 @@ Marketing site, online tests, live classes, QR attendance, fees, results and AI 
 
 ### 👨‍🏫 Teacher portal
 - "Today" timeline, daily **check-in**, quick actions
-- **Attendance** — bulk roster or rotating **QR code**
+- **Attendance** — bulk roster or **QR code** that changes every 25 seconds
 - **Marks** — single, bulk sheet, or paste from Excel
 - **Test builder** with ✨ **AI question generator** (Gemini) & **JEE Main mock** pattern
 - **Question bank** — tag by chapter/difficulty, build tests in 2 clicks
@@ -221,6 +225,9 @@ Full template: [`backend/.env.example`](backend/.env.example)
 | `GEMINI_API_KEY` | 🤖 | AI Study Buddy & AI question generator |
 | `GEMINI_MODELS` | | Optional fallback order of Gemini models |
 | `RAZORPAY_KEY_ID` · `RAZORPAY_KEY_SECRET` | 💳 | Online fee payment (disabled until set) |
+| `RAZORPAY_WEBHOOK_SECRET` | 💳 | Webhook for the `order.paid` event: `https://<your-api>/api/fees/razorpay/webhook` |
+| `UPLOADS_DB_LIMIT_MB` | | Uploaded files kept in MongoDB, in MB (default `300`) |
+| `TWILIO_WA_TEMPLATE_SID` | 📱 | Approved WhatsApp template (one variable, `{{1}}`) for alerts |
 | `TWILIO_SID` · `TWILIO_AUTH_TOKEN` · `TWILIO_PHONE` · `TWILIO_WHATSAPP` | 📱 | SMS / WhatsApp alerts to parents (skipped until set) |
 | `INSTITUTE_LAT` · `INSTITUTE_LON` · `MAX_ATTENDANCE_DISTANCE` | 📍 | Geofence for QR attendance (metres) |
 | `TRUST_PROXY` | | Proxy hops for correct client IPs (auto on Render) |
@@ -229,7 +236,7 @@ Full template: [`backend/.env.example`](backend/.env.example)
 | `DISABLE_SCHEDULER` | | Turn off daily fee-reminder jobs |
 | `OTP_CONSOLE_FALLBACK` | 🧪 | **Local dev only** — print OTPs in the console |
 
-Frontend (`my-app/.env`): `VITE_RAZORPAY_KEY_ID` — Razorpay public key.
+Frontend (`my-app/.env`): `VITE_RAZORPAY_KEY_ID` — Razorpay public key; `VITE_API_URL` — optional API address.
 
 ---
 
@@ -266,6 +273,7 @@ Oasispatna/
 | Where | Command | What it does |
 |---|---|---|
 | `backend/` | `npm run dev` | Start API with auto-reload (nodemon) |
+| `backend/` | `npm test` | Unit tests |
 | `backend/` | `npm start` | Start API (production) |
 | `my-app/` | `npm run dev` | Start frontend dev server |
 | `my-app/` | `npm run build` | Production build to `dist/` |

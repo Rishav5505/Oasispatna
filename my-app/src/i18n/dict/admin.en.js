@@ -666,6 +666,8 @@ const admin = {
   'admin.fd.setup.noPlan.one': '1 student has no plan yet',
   'admin.fd.setup.unsetCount.one': '1 class has no fee yet',
   'admin.fd.apply.done.one': 'Applied to 1 student of {cls}',
+  'admin.nav.scholarship': "Scholarship test",
+  'admin.navHint.scholarship': "Results of the public scholarship test",
 };
 
 export default admin;

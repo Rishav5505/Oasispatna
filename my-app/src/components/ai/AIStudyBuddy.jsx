@@ -25,7 +25,7 @@ const AIStudyBuddy = () => {
         setLoading(true);
 
         try {
-            const token = sessionStorage.getItem('token');
+            const token = localStorage.getItem('token');
             const res = await axios.post(`${config.API_URL}/ai-buddy/chat`, {
                 message: input,
                 history: messages.map(m => ({

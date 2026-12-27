@@ -12,6 +12,13 @@ import config from '../../config';
 import '../../components/home/home.css';
 import HeroSection from '../../components/home/HeroSection';
 import StatsStrip from '../../components/home/StatsStrip';
+import JourneySection from '../../components/home/JourneySection';
+import FreeTools from '../../components/home/FreeTools';
+import AboutPreview from '../../components/home/AboutPreview';
+import ExamExplorer from '../../components/home/ExamExplorer';
+import ResultsPreview from '../../components/home/ResultsPreview';
+import DailyQuestion from '../../components/home/DailyQuestion';
+import BlogPreview from '../../components/home/BlogPreview';
 import UspTicker from '../../components/home/UspTicker';
 import CoursesSection from '../../components/home/CoursesSection';
 import BatchQuiz from '../../components/home/BatchQuiz';
@@ -51,6 +58,9 @@ import raviPhoto from '../../assets/Ravi SIR.jpeg';
 import promoVideo from '../../assets/Physics Faculties in oasis jee classes.mp4';
 import rishavVideo from '../../assets/Rishav.mp4';
 import whatsappVideo from '../../assets/WhatsApp Video 2026-02-23 at 11.45.40 AM.mp4';
+import classPoster from '../../assets/video-classroom.jpg';
+import founderPoster from '../../assets/video-founder.jpg';
+import annualPoster from '../../assets/video-annual.jpg';
 
 const HERO_IMAGES = [heroUp1, heroUp2, best1, best2, best3];
 
@@ -60,24 +70,25 @@ const FACULTY_MEMBERS = [
   { id: 'ravi', name: 'Ravi Shekhar', subjects: 'Physics', classes: 'Senior Mentor', icon: '👨‍🔬', photo: raviPhoto },
 ];
 
-const SIDE_VIDEOS = [
-  { title: 'Student Success Story', src: rishavVideo, fit: 'object-cover' },
-  { title: 'Oasis Highlights 2025', src: whatsappVideo, fit: 'object-contain' },
+const VIDEOS = [
+  { title: 'Inside our classroom', text: 'A live class at our Saguna More centre', src: rishavVideo, poster: classPoster },
+  { title: 'A message from the founder', text: 'Praveen Sir on our study material', src: whatsappVideo, poster: founderPoster, focus: '50% 22%' },
+  { title: 'Annual felicitation', text: 'Celebrating our best achievers', src: promoVideo, poster: annualPoster },
 ];
 
 const GALLERY_ITEMS = [
-  { img: coaching1, title: 'Scholarship Distribution', size: 'col-span-1 row-span-1' },
-  { img: coaching2, title: 'Classroom Interaction', size: 'md:col-span-2 md:row-span-2 col-span-2 row-span-2' },
-  { img: coaching3, title: 'Student Guidance', size: 'col-span-1 row-span-1' },
-  { img: coaching4, title: 'Achievement Celebration', size: 'col-span-1 row-span-1' },
-  { img: coaching5, title: 'Doubt Clearing Session', size: 'col-span-1 row-span-1' },
-  { img: coaching6, title: 'Success Stories', size: 'md:col-span-2 md:row-span-1 col-span-2' },
-  { img: coaching7, title: 'Exam Preparation', size: 'col-span-1 row-span-1' },
-  { img: coaching8, title: 'Expert Mentorship', size: 'col-span-1 row-span-1' },
-  { img: coaching9, title: 'Campus Life', size: 'col-span-1 row-span-1' },
-  { img: coaching10, title: 'Annual Day', size: 'md:col-span-2 md:row-span-1 col-span-2' },
-  { img: coaching11, title: 'Award Ceremony', size: 'col-span-1 row-span-1' },
-  { img: coaching12, title: 'Classroom Learning', size: 'col-span-1 row-span-1' },
+  { img: coaching1, title: "Topic test in progress" },
+  { img: coaching2, title: "Parents and students at our event" },
+  { img: coaching3, title: "Prize for an achiever" },
+  { img: coaching4, title: "Teachers' Day" },
+  { img: coaching5, title: "With the whole batch" },
+  { img: coaching6, title: "Batch photo" },
+  { img: coaching7, title: "Celebration time" },
+  { img: coaching8, title: "Exam practice" },
+  { img: coaching9, title: "Together at Oasis" },
+  { img: coaching10, title: "Counselling with parents" },
+  { img: coaching11, title: "One-on-one guidance" },
+  { img: coaching12, title: "Inside the classroom" },
 ];
 
 const ANNOUNCEMENTS = [
@@ -94,7 +105,7 @@ const Home = () => {
     name: '',
     email: '',
     phone: '',
-    course: 'JEE Main',
+    course: '',
     batchTiming: 'Morning',
     message: ''
   });
@@ -143,7 +154,7 @@ const Home = () => {
 
       if (response.ok) {
         setFormStatus({ message: '✨ Success! Your demo class is booked. Check your email for confirmation.', type: 'success' });
-        setFormData({ name: '', email: '', phone: '', course: 'JEE Main', batchTiming: 'Morning', message: '' });
+        setFormData({ name: '', email: '', phone: '', course: '', batchTiming: 'Morning', message: '' });
         // Clear message after 5 seconds
         setTimeout(() => setFormStatus({ message: '', type: '' }), 8000);
       } else {
@@ -169,7 +180,7 @@ const Home = () => {
   const hasFaculty = faculty?.length > 0;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-ink-950 overflow-x-hidden relative">
+    <div className="home-3d min-h-screen bg-white dark:bg-ink-950 overflow-x-clip relative">
       {/* Announcement Bar (scrolls away; Navbar sits below it until scrolled) */}
       <div className="relative w-full h-8 bg-ink-950 border-b border-white/10 overflow-hidden flex items-center">
         <div className="animate-marquee whitespace-nowrap text-white/85 text-[10px] md:text-xs font-semibold uppercase tracking-[0.2em] flex flex-nowrap">
@@ -191,7 +202,9 @@ const Home = () => {
 
       <HeroSection images={HERO_IMAGES} />
       <StatsStrip />
-      <UspTicker bottomClass="bg-white" />
+      <UspTicker />
+      <AboutPreview />
+      <JourneySection />
       <CoursesSection
         courses={courseList}
         selectedClass={selectedClass}
@@ -199,12 +212,17 @@ const Home = () => {
         onEnroll={(name) => pickCourse(name)}
       />
       <BatchQuiz onPick={pickCourse} topFill="#fffaf5" bottomFill="#ffffff" />
+      <ExamExplorer onPick={pickCourse} />
+      <FreeTools />
       <WhyOasisBento />
       <ErpShowcase />
       {testimonialList.length > 0 && <WallOfFame testimonials={testimonialList} />}
       {hasFaculty && <FacultySection members={FACULTY_MEMBERS} />}
-      <VideoHighlights promoVideo={promoVideo} sideVideos={SIDE_VIDEOS} />
+      <ResultsPreview />
+      <DailyQuestion />
+      <VideoHighlights videos={VIDEOS} />
       <EventsGallery items={GALLERY_ITEMS} />
+      <BlogPreview />
       <DemoForm
         formData={formData}
         onChange={handleInputChange}
@@ -217,7 +235,7 @@ const Home = () => {
       <ContactSection />
       <div id="final-cta"><FinalCta /></div>
 
-      <FloatingActions avoidIds={['courses', 'batch-quiz', 'demo-form', 'final-cta']} />
+      <FloatingActions avoidIds={['courses', 'batch-quiz', 'exams', 'daily-question', 'demo-form', 'final-cta']} />
 
       <Footer showCta={false} />
     </div>

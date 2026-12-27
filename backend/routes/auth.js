@@ -29,6 +29,10 @@ const otpSendLimiter = rateLimit({ name: 'otp-send', windowMs: 15 * 60 * 1000, m
 const otpVerifyLimiter = rateLimit({ name: 'otp-verify', windowMs: 15 * 60 * 1000, max: 30, message: 'Too many attempts. Please try again later.' });
 const loginLimiter = rateLimit({ name: 'login', windowMs: 15 * 60 * 1000, max: 30, message: 'Too many login attempts. Please try again later.' });
 
+const MIN_PASSWORD = 6;
+const weakPassword = (p) => typeof p !== 'string' || p.length < MIN_PASSWORD;
+const WEAK_PASSWORD_MESSAGE = `Password must be at least ${MIN_PASSWORD} characters`;
+
 const normEmail = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
 // Returns true (and sends 429) if this email asked for an OTP in the last 60s
@@ -59,6 +63,7 @@ router.post('/register', uploadSingle('profilePhoto'), async (req, res) => {
     if (!name || !email || !phone || !password) {
       return res.status(400).json({ message: 'Name, email, phone and password are required' });
     }
+    if (weakPassword(password)) return res.status(400).json({ message: WEAK_PASSWORD_MESSAGE });
 
     let user = await User.findOne({ email });
     if (user) return res.status(400).json({ message: 'User already exists' });
@@ -128,7 +133,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     }
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_TTL });
 
-    res.json({ token, role: user.role, mustChangePassword: user.mustChangePassword, id: user.id, profilePhoto: user.profilePhoto });
+    res.json({ token, role: user.role, mustChangePassword: user.mustChangePassword, id: user.id, name: user.name, email: user.email, phone: user.phone, profilePhoto: user.profilePhoto });
   } catch (err) {
     console.log('Login error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -169,6 +174,7 @@ router.post('/reset-password', otpVerifyLimiter, async (req, res) => {
     if (!newPassword) {
       return res.status(400).json({ message: 'New password is required' });
     }
+    if (weakPassword(newPassword)) return res.status(400).json({ message: WEAK_PASSWORD_MESSAGE });
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ message: 'Invalid or expired OTP' });
 
@@ -290,6 +296,7 @@ router.put('/change-password', auth, async (req, res) => {
     if (!newPassword) {
       return res.status(400).json({ message: 'New password is required' });
     }
+    if (weakPassword(newPassword)) return res.status(400).json({ message: WEAK_PASSWORD_MESSAGE });
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 

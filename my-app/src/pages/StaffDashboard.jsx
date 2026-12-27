@@ -11,6 +11,7 @@ import { STAFF_NAV_SPEC, buildNav } from '../components/admin/adminNav';
 import { PageHeader } from '../components/admin/AdminUI';
 import { api, toastError } from '../components/admin/adminApi';
 import LeadsCRM from '../components/admin/LeadsCRM';
+import { ScholarshipResults } from '../components/admin/ScholarshipResults';
 import AdmissionsManager from '../components/admin/AdmissionsManager';
 import AdmissionFunnel from '../components/admin/AdmissionFunnel';
 import TopbarExtras from '../components/admin/TopbarExtras';
@@ -98,7 +99,7 @@ const StaffDashboard = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const logout = () => { sessionStorage.removeItem('token'); window.location.href = '/login'; };
+  const logout = () => { localStorage.removeItem('token'); window.location.href = '/login'; };
   const openFeeStudent = useCallback((id) => { setFocusFeeStudent(id); navigate('fees'); }, [navigate]);
   const clearFocus = useCallback(() => setFocusFeeStudent(null), []);
 
@@ -161,6 +162,7 @@ const StaffDashboard = () => {
                 <AdmissionFunnel reloadKey={leads.length} />
               </>
             )}
+            {activeTab === 'scholarship' && <ScholarshipResults />}
             {activeTab === 'admissions' && <AdmissionsManager canApprove={false} reloadKey={liveKey} />}
             {activeTab === 'fees' && <StaffFees students={students} focusStudentId={focusFeeStudent} onFocusHandled={clearFocus} onDataChanged={fetchCounts} />}
             {activeTab === 'students' && (

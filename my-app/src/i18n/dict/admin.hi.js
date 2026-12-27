@@ -665,6 +665,8 @@ const admin = {
   'admin.fd.setup.noPlan.one': '1 छात्र की योजना अभी नहीं है',
   'admin.fd.setup.unsetCount.one': '1 कक्षा की फीस तय नहीं है',
   'admin.fd.apply.done.one': '{cls} के 1 छात्र पर लागू हुआ',
+  'admin.nav.scholarship': "स्कॉलरशिप टेस्ट",
+  'admin.navHint.scholarship': "पब्लिक स्कॉलरशिप टेस्ट के नतीजे",
 };
 
 export default admin;
