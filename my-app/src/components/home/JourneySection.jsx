@@ -18,7 +18,7 @@ const STEPS = [
 
 // A staircase of real photos: every step stands one block higher than the last
 const JourneySection = () => (
-  <section className="w-full bg-white py-12 md:py-16 overflow-hidden">
+  <section className="w-full bg-[#fffaf5] py-12 md:py-16 overflow-hidden">
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
       <SectionHeading align="left" className="!mb-7 lg:!mb-0" eyebrow="How it works" title="Four steps to your" highlight={'best\u00a0rank'} />
       <ol className="stairs">

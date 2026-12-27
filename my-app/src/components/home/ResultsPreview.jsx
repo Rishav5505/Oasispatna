@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { FiArrowRight } from 'react-icons/fi';
 import SectionHeading from './SectionHeading';
 import { TiltCard } from './fx';
-import { Reveal } from '../ui/Motion';
+import { AnimatedNumber, Reveal } from '../ui/Motion';
 import { TOPPERS } from '../../data/toppers';
 import photo from '../../assets/best 2.jpg';
+
+const STATS = [[15, '+', 'years of teaching'], [500, '+', 'JEE selections'], [1000, '+', 'successful students'], [100, '%', 'doubts cleared']];
 
 const Bar = ({ label, value }) => (
   <div>
@@ -18,9 +20,18 @@ const ResultsPreview = () => (
   <section className="bg-[#fffaf5] py-12 md:py-16 overflow-hidden">
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
       <SectionHeading
-        align="left" className="!mb-7" eyebrow="Results" title="They sat in" highlight={'these\u00a0classrooms'} subtitle="Board marks of our 2024 performers."
+        align="left" className="!mb-7" eyebrow="Results" title="Results from" highlight={'these\u00a0classrooms'}
         action={<Link to="/results" className="self-start md:self-auto group inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:text-brand-700">All results <FiArrowRight className="group-hover:translate-x-1 transition-transform" /></Link>}
       />
+      <dl className="mb-8 grid grid-cols-2 lg:grid-cols-4 gap-y-6">
+        {STATS.map(([value, suffix, label]) => (
+          <div key={label} className="flex flex-col-reverse justify-end">
+            <dt className="text-gray-600 font-medium">{label}</dt>
+            <dd className="text-5xl md:text-7xl font-extrabold tracking-tight text-brand-600 leading-none"><AnimatedNumber value={value} suffix={suffix} duration={1600} /></dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="mb-4 text-xl font-extrabold text-gray-900">2024 board performers</h3>
       <div className="grid lg:grid-cols-2 gap-4 md:gap-5">
         <Reveal className="relative min-h-[15rem] rounded-3xl overflow-hidden">
           <img src={photo} alt="Students with their medals at the annual felicitation" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />

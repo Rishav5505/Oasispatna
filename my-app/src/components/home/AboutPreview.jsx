@@ -15,7 +15,7 @@ const POINTS = [
 ];
 
 const AboutPreview = () => (
-  <section className="bg-[#fffaf5] py-12 md:py-16 overflow-hidden">
+  <section className="bg-white py-12 md:py-16 overflow-hidden">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
       <Reveal className="about-photos">
         <img src={batchPhoto} alt="An Oasis batch with their teacher" loading="lazy" />

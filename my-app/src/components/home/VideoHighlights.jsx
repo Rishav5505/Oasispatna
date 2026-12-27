@@ -58,7 +58,7 @@ const VideoHighlights = ({ videos }) => {
   return (
     <section className="relative w-full bg-ink-950 text-white overflow-hidden">
       <div className="absolute inset-0 home-hero-overlay" aria-hidden="true" />
-      <Wave fill="#ffffff" flip className="relative z-10 -mt-px" />
+      <Wave fill="#fffaf5" flip className="relative z-10 -mt-px" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10">
         <SectionHeading
           dark

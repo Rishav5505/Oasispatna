@@ -13,6 +13,10 @@ import '../../components/home/home.css';
 import HeroSection from '../../components/home/HeroSection';
 import StatsStrip from '../../components/home/StatsStrip';
 import JourneySection from '../../components/home/JourneySection';
+import GoalPicker from '../../components/home/GoalPicker';
+import ExamCountdown from '../../components/home/ExamCountdown';
+import ChalkLab from '../../components/home/ChalkLab';
+import FormulaCards from '../../components/home/FormulaCards';
 import FreeTools from '../../components/home/FreeTools';
 import AboutPreview from '../../components/home/AboutPreview';
 import ExamExplorer from '../../components/home/ExamExplorer';
@@ -112,6 +116,7 @@ const Home = () => {
   const [formStatus, setFormStatus] = useState({ message: '', type: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedClass, setSelectedClass] = useState(null);
+  const [exam, setExam] = useState('main');
   const [courseFlash, setCourseFlash] = useState(0);
 
   useEffect(() => {
@@ -175,6 +180,11 @@ const Home = () => {
     scrollToDemo();
   };
 
+  const pickGoal = (goal) => {
+    if (goal !== 'foundation') setExam(goal);
+    document.getElementById(goal === 'foundation' ? 'courses' : 'exams')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const courseList = Array.isArray(courses) ? courses : [];
   const testimonialList = Array.isArray(testimonials) ? testimonials : [];
   const hasFaculty = faculty?.length > 0;
@@ -201,10 +211,12 @@ const Home = () => {
       <Navbar />
 
       <HeroSection images={HERO_IMAGES} />
+      <GoalPicker onGoal={pickGoal} />
+      <ExamCountdown />
       <StatsStrip />
       <UspTicker />
+      <ResultsPreview />
       <AboutPreview />
-      <JourneySection />
       <CoursesSection
         courses={courseList}
         selectedClass={selectedClass}
@@ -212,14 +224,16 @@ const Home = () => {
         onEnroll={(name) => pickCourse(name)}
       />
       <BatchQuiz onPick={pickCourse} topFill="#fffaf5" bottomFill="#ffffff" />
-      <ExamExplorer onPick={pickCourse} />
+      <ExamExplorer onPick={pickCourse} exam={exam} onExam={setExam} />
       <FreeTools />
+      <ChalkLab />
+      <FormulaCards />
+      <DailyQuestion />
       <WhyOasisBento />
       <ErpShowcase />
-      {testimonialList.length > 0 && <WallOfFame testimonials={testimonialList} />}
       {hasFaculty && <FacultySection members={FACULTY_MEMBERS} />}
-      <ResultsPreview />
-      <DailyQuestion />
+      <JourneySection />
+      {testimonialList.length > 0 && <WallOfFame testimonials={testimonialList} />}
       <VideoHighlights videos={VIDEOS} />
       <EventsGallery items={GALLERY_ITEMS} />
       <BlogPreview />
@@ -235,7 +249,7 @@ const Home = () => {
       <ContactSection />
       <div id="final-cta"><FinalCta /></div>
 
-      <FloatingActions avoidIds={['courses', 'batch-quiz', 'exams', 'daily-question', 'demo-form', 'final-cta']} />
+      <FloatingActions avoidIds={['courses', 'batch-quiz', 'exams', 'chalk-lab', 'flashcards', 'daily-question', 'demo-form', 'final-cta']} />
 
       <Footer showCta={false} />
     </div>

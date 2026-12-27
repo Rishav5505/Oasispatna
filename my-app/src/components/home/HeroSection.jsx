@@ -74,7 +74,7 @@ const HeroSection = ({ images }) => {
     <section
       ref={sectionRef}
       onMouseMove={onMouseMove}
-      className="relative mt-16 md:mt-20 w-full min-h-[calc(100svh-96px)] md:min-h-[calc(100vh-112px)] flex items-center overflow-hidden bg-ink-950"
+      className="relative mt-16 md:mt-20 w-full min-h-[calc(100svh-96px)] md:min-h-[calc(100vh-190px)] flex items-center overflow-hidden bg-ink-950"
     >
       <div className="absolute inset-0 home-hero-overlay" />
       <Wave3D className="absolute inset-x-0 bottom-0 h-[62%] md:h-[70%] opacity-80" />
@@ -96,7 +96,7 @@ const HeroSection = ({ images }) => {
           </span>
         ))}
       </div>
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-32 md:pt-14 md:pb-40 grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-32 md:pt-10 md:pb-40 grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         <div className="relative z-10 lg:col-span-6 animate-fade-up">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-gradient text-white text-[11px] font-extrabold uppercase tracking-[0.16em] shadow-brand-glow">
@@ -105,9 +105,6 @@ const HeroSection = ({ images }) => {
                 <span className="relative inline-flex w-2 h-2 rounded-full bg-white" />
               </span>
               Admissions Open 2026-27
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 text-white text-xs font-bold">
-              1,000+ students trust Oasis
             </span>
           </div>
 

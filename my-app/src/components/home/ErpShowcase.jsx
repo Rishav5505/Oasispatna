@@ -131,7 +131,7 @@ const ErpShowcase = () => {
 
   return (
     <section id="erp-system" className="relative w-full bg-ink-950 text-white overflow-hidden">
-      <Wave fill="#ffffff" flip className="relative z-10 -mt-px" />
+      <Wave fill="#fffaf5" flip className="relative z-10 -mt-px" />
       <div className="absolute top-1/4 -left-40 w-[30rem] h-[30rem] rounded-full bg-brand-500/20 blur-[120px] home-orb pointer-events-none" />
       <div className="absolute bottom-0 -right-32 w-96 h-96 rounded-full bg-brand-700/20 blur-[110px] pointer-events-none" />
       <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />

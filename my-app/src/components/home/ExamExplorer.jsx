@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { FiArrowRight, FiExternalLink } from 'react-icons/fi';
 import SectionHeading from './SectionHeading';
 import { Reveal } from '../ui/Motion';
@@ -31,8 +31,7 @@ const EXAMS = [
   },
 ];
 
-const ExamExplorer = ({ onPick }) => {
-  const [id, setId] = useState('main');
+const ExamExplorer = ({ onPick, exam: id, onExam: setId }) => {
   const exam = EXAMS.find((e) => e.id === id);
   const max = Math.max(...exam.bars.map((b) => b[1]));
   return (

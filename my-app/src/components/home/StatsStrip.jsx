@@ -1,36 +1,8 @@
 import React from 'react';
 import Ico from './Ico';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiAward, FiUsers, FiCheckCircle, FiActivity, FiUser, FiBookOpen, FiSettings } from 'react-icons/fi';
-import { AnimatedNumber, Reveal } from '../ui/Motion';
-import { useInView } from '../ui/motionUtils';
-
-const STATS = [
-  { value: 15, suffix: '+', label: 'Years Experience', icon: FiAward },
-  { value: 500, suffix: '+', label: 'JEE Selections', icon: FiUsers },
-  { value: 1000, suffix: '+', label: 'Student Success', icon: FiCheckCircle },
-  { value: 100, suffix: '%', label: 'Doubt Clearing', icon: FiActivity },
-];
-
-const R = 26;
-const C = 2 * Math.PI * R;
-
-// Icon wrapped in a ring that sweeps closed as the stat counts up.
-const RingIcon = ({ icon, active, delay }) => (
-  <div className="relative shrink-0 w-16 h-16 md:w-[4.5rem] md:h-[4.5rem]">
-    <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
-      <circle cx="30" cy="30" r={R} fill="none" strokeWidth="4" className="home-ring-track" />
-      <circle
-        cx="30" cy="30" r={R} fill="none" strokeWidth="4" strokeLinecap="round" stroke="url(#home-ring-grad)"
-        className="home-ring"
-        style={{ strokeDasharray: C, strokeDashoffset: active ? 0 : C, transitionDelay: `${delay}ms` }}
-      />
-    </svg>
-    <div className="absolute inset-[9px] rounded-full bg-brand-50 text-brand-600 flex items-center justify-center text-xl group-hover:bg-brand-gradient group-hover:text-white group-hover:rotate-12 transition-all duration-300">
-      <Ico as={icon} />
-    </div>
-  </div>
-);
+import { FiArrowRight, FiUsers, FiUser, FiBookOpen, FiSettings } from 'react-icons/fi';
+import { Reveal } from '../ui/Motion';
 
 const PORTALS = [
   { role: 'student', label: 'Student Portal', desc: 'Tests, notes & live classes', icon: FiUser },
@@ -40,36 +12,8 @@ const PORTALS = [
 ];
 
 const StatsStrip = () => {
-  const [ref, inView] = useInView();
   return (
     <section id="portal-login" className="relative z-20 bg-white">
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <defs>
-          <linearGradient id="home-ring-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fbad78" />
-            <stop offset="100%" stopColor="#e15814" />
-          </linearGradient>
-        </defs>
-      </svg>
-
-      <div className="-mt-20 md:-mt-24 px-4 sm:px-6">
-        <div ref={ref} className="max-w-7xl mx-auto rounded-[1.75rem] bg-white p-2 sm:p-3 shadow-card-hover ring-1 ring-black/5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-gray-100 rounded-2xl overflow-hidden">
-            {STATS.map(({ value, suffix, label, icon }, i) => (
-              <div key={label} className="group relative flex flex-col sm:flex-row items-center gap-3 sm:gap-4 p-4 md:p-6 text-center sm:text-left bg-white hover:bg-brand-50/60 transition-colors">
-                <RingIcon icon={icon} active={inView} delay={i * 150} />
-                <div>
-                  <p className="text-2xl md:text-4xl font-black text-ink-950 tracking-tight leading-none">
-                    <AnimatedNumber value={value} suffix={suffix} duration={1600} />
-                  </p>
-                  <p className="mt-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-gray-500">{label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Portal shortcuts */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 md:pb-12">
         <div className="flex items-center justify-center gap-3 mb-5">

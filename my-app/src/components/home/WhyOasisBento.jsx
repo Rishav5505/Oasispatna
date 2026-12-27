@@ -26,7 +26,7 @@ const BentoCard = ({ title, desc, icon, className = '' }) => (
 );
 
 const WhyOasisBento = () => (
-  <section className="py-12 md:py-16 w-full bg-white relative overflow-hidden">
+  <section className="py-12 md:py-16 w-full bg-[#fffaf5] relative overflow-hidden">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
       <SectionHeading eyebrow="Why Oasis?" className="!mb-7 md:!mb-9" title="Everything you need to" highlight="Succeed" />
 
