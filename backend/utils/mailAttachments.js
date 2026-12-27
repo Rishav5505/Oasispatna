@@ -1,4 +1,4 @@
-// Makes the PDF of a queued mail just before it is sent. attach = { kind, id, studentId }
+// Makes the PDF of a queued mail just before it is sent. attach = { kind, id, studentId, data }
 // Returns null when the result or admit card is no longer published: that mail must not go out.
 const path = require('path');
 const Attendance = require('../models/Attendance');
@@ -52,6 +52,10 @@ const MAKERS = {
       attendance: days.length ? `${Math.round((present / days.length) * 100)}% (${present} of ${days.length} classes)` : 'Not marked',
     })];
   },
+  // Nothing is stored for a certificate, so its text travels with the mail
+  async certificate({ info, data }) {
+    return ['Certificate', await pdf.certificatePdf({ ...data, name: info.name })];
+  },
   async admit({ id, student, info }) {
     const plan = await SeatPlan.findOne({ examId: id, published: true }).populate({ path: 'examId', populate: { path: 'subjects', select: 'name' } });
     const seat = plan?.examId && plan.seats.find(s => String(s.studentId) === String(student._id));
@@ -63,11 +67,11 @@ const MAKERS = {
   },
 };
 
-async function makeAttachment({ kind, id, studentId }) {
+async function makeAttachment({ kind, id, studentId, data }) {
   const student = await Student.findById(studentId).populate('classId batchId', 'name').populate('userId', 'profilePhoto');
   if (!student) return null;
   const info = { name: student.name, fatherName: student.fatherName, className: student.classId?.name, batchName: student.batchId?.name };
-  const made = await MAKERS[kind]({ id, student, info });
+  const made = await MAKERS[kind]({ id, student, info, data });
   if (!made) return null;
   const safe = student.name.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
   return { name: `${made[0]}${safe ? `-${safe}` : ''}.pdf`, content: made[1].toString('base64') };

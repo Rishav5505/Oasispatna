@@ -14,15 +14,17 @@ const ready = () => !!(process.env.BREVO_API_KEY || '').trim() && mongoose.conne
 let running = false;
 let again = false;
 
-/** mails: [{ to: [emails], subject, html, senderName, attach }] ; bulk = many people, waits behind personal mails */
+/** mails: [{ to: [emails], subject, html, senderName, attach }] ; bulk = many people, waits behind personal mails. Returns how many were saved. */
 async function queueMail(mails, { bulk = false, hours = 72 } = {}) {
   try {
     const docs = mails.map(m => ({ ...m, to: brevo.realAddresses([].concat(m.to)), priority: bulk ? 2 : 1, expiresAt: new Date(Date.now() + hours * HOUR) }))
       .filter(m => m.to.length);
     if (docs.length) await MailJob.insertMany(docs);
     kick();
+    return docs.length;
   } catch (e) {
     console.error('Mail queue error:', e.message);
+    return 0;
   }
 }
 
@@ -43,6 +45,10 @@ async function sendOne(job) {
       attachment = [file];
     } catch (e) {
       console.error('PDF failed:', e.message);
+      if (job.attach.kind === 'certificate') { // it is not on the website, so a mail without it is useless
+        await finish(job, { status: 'failed', error: `PDF could not be made: ${e.message}`.slice(0, 200) });
+        return true;
+      }
       html = html.replace('</body>', '<p style="text-align:center;font-family:sans-serif;">The PDF could not be attached to this email. Please open it on the website.</p></body>');
     }
   }

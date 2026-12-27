@@ -282,6 +282,7 @@ const campus = {
   'campus.area.gate-pass': "गेट पास",
   'campus.area.substitutions': "बदले के शिक्षक",
   'campus.area.admit-cards': "प्रवेश पत्र",
+  'campus.area.certificates': "प्रमाणपत्र",
   'campus.area.remarks': "स्टार और टिप्पणी",
   'campus.area.polls': "पोल",
   'campus.area.study-material': "अध्ययन सामग्री",

@@ -282,6 +282,7 @@ const campus = {
   'campus.area.gate-pass': "Gate pass",
   'campus.area.substitutions': "Substitute teachers",
   'campus.area.admit-cards': "Admit cards",
+  'campus.area.certificates': "Certificates",
   'campus.area.remarks': "Stars & remarks",
   'campus.area.polls': "Polls",
   'campus.area.study-material': "Study material",

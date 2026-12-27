@@ -199,6 +199,7 @@ app.use('/api/library', require('./routes/library'));
 app.use('/api/gate-pass', require('./routes/gatePass'));
 app.use('/api/substitutions', require('./routes/substitutions'));
 app.use('/api/admit-cards', require('./routes/admitCards'));
+app.use('/api/certificates', require('./routes/certificates'));
 app.use('/api/remarks', require('./routes/remarks'));
 app.use('/api/polls', require('./routes/polls'));
 app.use('/api/records', require('./routes/records'));

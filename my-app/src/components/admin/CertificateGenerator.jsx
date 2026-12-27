@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiStar, FiSearch, FiX, FiPrinter, FiUsers, FiClipboard, FiAward, FiCheck } from 'react-icons/fi';
-import { api, toastError } from './adminApi';
-import { PageHeader, Avatar, Badge, EmptyState, SkeletonBlock, inputCls, labelCls } from './AdminUI';
+import { FiStar, FiSearch, FiX, FiPrinter, FiUsers, FiClipboard, FiAward, FiCheck, FiMail } from 'react-icons/fi';
+import { api, toastError, toastSuccess } from './adminApi';
+import { PageHeader, Avatar, Badge, EmptyState, SkeletonBlock, ConfirmDialog, inputCls, labelCls } from './AdminUI';
 import { printCertificates } from './printDocs';
 import { toDateInput } from '../common/api';
 import { useI18n } from '../../i18n/useI18n';
@@ -28,7 +28,7 @@ const Seg = ({ value, options, onChange, render }) => (
   </div>
 );
 
-/** Printable merit / participation / topper certificates from real students & results. */
+/** Merit / participation / topper certificates from real students & results: print them or email them as PDFs. */
 const CertificateGenerator = ({ students = [], classes = [] }) => {
   const { t } = useI18n();
   const [source, setSource] = useState('pick');
@@ -40,7 +40,7 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
   const [classId, setClassId] = useState('');
   const [exams, setExams] = useState([]);
   const [examId, setExamId] = useState('');
-  const [ranked, setRanked] = useState(null); // [{name, rank, detail}]
+  const [ranked, setRanked] = useState(null); // [{studentId, name, rank, detail}]
   const [topN, setTopN] = useState(3);
   const [loadingRank, setLoadingRank] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', date: toDateInput(new Date()), signatory: '', designation: 'Director' });
@@ -66,7 +66,7 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
           const test = (tests || []).find(x => x._id === testId);
           const res = await api.get(`/tests/${testId}/results`);
           if (!alive) return;
-          setRanked(res.filter(r => r.studentId?.name).map((r, i) => ({ name: r.studentId.name, rank: i + 1, detail: `${t('admin.cert.rank')} ${i + 1} · ${r.score}/${test?.totalMarks ?? '—'} · ${test?.title || ''}` })));
+          setRanked(res.filter(r => r.studentId?.name).map((r, i) => ({ studentId: r.studentId._id, name: r.studentId.name, rank: i + 1, detail: `Rank ${i + 1} · ${r.score}/${test?.totalMarks ?? '—'} · ${test?.title || ''}` })));
           setForm(f => ({ ...f, description: f.description || t('admin.cert.descTest', { name: test?.title || '' }) }));
         } catch (err) {
           if (alive) { setRanked([]); toastError(err, t('admin.common.loadFailed')); }
@@ -79,7 +79,7 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
           const res = await api.get(`/marks/exam-summary/${examId}`);
           if (!alive) return;
           const list = [...(res.results || [])].filter(r => r.totalObtained > 0).sort((a, b) => a.rank - b.rank);
-          setRanked(list.map(r => ({ name: r.name, rank: r.rank, detail: `${t('admin.cert.rank')} ${r.rank} · ${r.percentage}% · ${res.examName}` })));
+          setRanked(list.map(r => ({ studentId: r.studentId, name: r.name, rank: r.rank, detail: `Rank ${r.rank} · ${r.percentage}% · ${res.examName}` })));
           setForm(f => ({ ...f, description: f.description || t('admin.cert.descExam', { name: res.examName || '' }) }));
         } catch (err) {
           if (alive) { setRanked([]); toastError(err, t('admin.common.loadFailed')); }
@@ -100,13 +100,34 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
     return students.filter(s => s.name?.toLowerCase().includes(q) && !picked.some(p => p._id === s._id)).slice(0, 8);
   }, [search, students, picked]);
 
+  // The certificate is always in English, whatever the language of the portal
   const recipients = source === 'pick'
-    ? picked.map(s => ({ name: s.name, detail: s.classId?.name ? `${t('admin.common.class')} ${s.classId.name}` : '' }))
+    ? picked.map(s => ({ studentId: s._id, name: s.name, detail: s.classId?.name ? `Class ${s.classId.name}` : '' }))
     : (ranked || []).slice(0, Math.max(1, Number(topN) || 1));
 
+  const design = { ...form, template, title: form.title.trim() || t(`admin.cert.tpl.${template}.heading`) };
   const generate = () => {
-    if (!recipients.length) return;
-    printCertificates(recipients, { ...form, template, title: form.title || t(`admin.cert.tpl.${template}.heading`) });
+    if (recipients.length) printCertificates(recipients, design);
+  };
+
+  const [asking, setAsking] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [mailed, setMailed] = useState(null); // { key, students, noEmail }
+  const mailBody = { ...design, recipients: recipients.map(({ studentId, rank, detail }) => ({ studentId, rank, detail })) };
+  const mailKey = JSON.stringify(mailBody);
+  const done = mailed?.key === mailKey ? mailed : null; // the same certificates are not mailed twice by mistake
+  const sendMails = async () => {
+    setAsking(false);
+    setSending(true);
+    try {
+      const res = await api.post('/certificates/email', mailBody);
+      setMailed({ ...res, key: mailKey });
+      if (res.students) toastSuccess(t('admin.cert.mail.done', { n: res.students }));
+    } catch (err) {
+      toastError(err, t('admin.cert.mail.failed'));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -211,11 +232,11 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
           <div className="ui-card p-5 md:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className={labelCls} htmlFor="ct-title">{t('admin.cert.title')}</label>
-              <input id="ct-title" className={inputCls} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={t(`admin.cert.tpl.${template}.heading`)} />
+              <input id="ct-title" maxLength={80} className={inputCls} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={t(`admin.cert.tpl.${template}.heading`)} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls} htmlFor="ct-desc">{t('admin.cert.description')}</label>
-              <textarea id="ct-desc" rows={2} className={`${inputCls} resize-none`} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder={t('admin.cert.descPh')} />
+              <textarea id="ct-desc" maxLength={400} rows={2} className={`${inputCls} resize-none`} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder={t('admin.cert.descPh')} />
             </div>
             <div>
               <label className={labelCls} htmlFor="ct-date">{t('admin.common.date')}</label>
@@ -223,11 +244,11 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
             </div>
             <div>
               <label className={labelCls} htmlFor="ct-sig">{t('admin.cert.signatory')}</label>
-              <input id="ct-sig" className={inputCls} value={form.signatory} onChange={e => setForm(f => ({ ...f, signatory: e.target.value }))} placeholder={t('admin.cert.signatoryPh')} />
+              <input id="ct-sig" maxLength={60} className={inputCls} value={form.signatory} onChange={e => setForm(f => ({ ...f, signatory: e.target.value }))} placeholder={t('admin.cert.signatoryPh')} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls} htmlFor="ct-des">{t('admin.cert.designation')}</label>
-              <input id="ct-des" className={inputCls} value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} />
+              <input id="ct-des" maxLength={60} className={inputCls} value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} />
             </div>
           </div>
         </div>
@@ -254,8 +275,18 @@ const CertificateGenerator = ({ students = [], classes = [] }) => {
               )}
           <button type="button" onClick={generate} disabled={!recipients.length} className="ui-btn-primary w-full mt-5"><FiPrinter /> {t('admin.cert.generate', { n: recipients.length })}</button>
           <p className="text-[11px] text-gray-400 mt-2 text-center">{t('admin.cert.printHint')}</p>
+          <button type="button" onClick={() => setAsking(true)} disabled={!recipients.length || sending || !!done} className="ui-btn-secondary w-full mt-4">
+            {done ? <FiCheck /> : <FiMail />} {sending ? t('admin.cert.mail.sending') : done ? t('admin.cert.mail.sent') : t('admin.cert.mail.send', { n: recipients.length })}
+          </button>
+          <p className="text-[11px] text-gray-400 mt-2 text-center">{t('admin.cert.mail.hint')}</p>
+          {done?.noEmail.length > 0 && (
+            <p role="status" className="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold">{t('admin.cert.mail.noEmail', { names: done.noEmail.join(', ') })}</p>
+          )}
         </div>
       </div>
+
+      <ConfirmDialog open={asking} title={t('admin.cert.mail.askTitle')} message={t('admin.cert.mail.ask', { n: recipients.length, title: design.title })}
+        confirmLabel={t('admin.cert.mail.yes')} onConfirm={sendMails} onClose={() => setAsking(false)} />
     </>
   );
 };

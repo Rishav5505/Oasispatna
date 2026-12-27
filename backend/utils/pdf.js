@@ -14,15 +14,17 @@ const dateText = (d) => new Date(d).toLocaleDateString('en-IN', { timeZone: 'Asi
 // '13:00' -> '1:00 pm'
 const clock = (t) => { const [h, m] = String(t).split(':'); return `${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}`; };
 
-function build(title, draw) {
+function build(title, draw, page = { size: 'A4', margin: LEFT }) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: LEFT, info: { Title: title, Author: 'Oasis JEE Classes' } });
+    const doc = new PDFDocument({ ...page, info: { Title: title, Author: 'Oasis JEE Classes' } });
     const chunks = [];
     doc.on('data', c => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
     doc.registerFont('regular', path.join(ASSETS, 'fonts', 'Poppins-Regular.ttf'));
     doc.registerFont('bold', path.join(ASSETS, 'fonts', 'Poppins-Bold.ttf'));
+    doc.registerFont('serif', path.join(ASSETS, 'fonts', 'Playfair-Bold.ttf'));
+    doc.registerFont('script', path.join(ASSETS, 'fonts', 'Playfair-SemiBoldItalic.ttf'));
     try { draw(doc); doc.end(); } catch (e) { reject(e); }
   });
 }
@@ -161,4 +163,76 @@ const invoicePdf = ({ invoice, summary }) => build(`Invoice ${invoice.invoiceNo}
   footer(doc);
 });
 
-module.exports = { examResultPdf, overallResultPdf, admitCardPdf, invoicePdf, clock };
+const CERTIFICATES = {
+  merit: { accent: ORANGE, accent2: '#fbad78', ribbon: 'MERIT' },
+  participation: { accent: BLACK, accent2: ORANGE, ribbon: 'PARTICIPATION' },
+  topper: { accent: '#c2410c', accent2: '#f59e0b', ribbon: 'TOPPER' },
+};
+
+/** Same design as the certificate printed in the admin panel (printDocs.js): one A4 page, landscape */
+const certificatePdf = ({ template, title, name, description, detail, rank, date, signatory, designation }) => build(`${title} - ${name}`, (doc) => {
+  const { accent, accent2, ribbon } = CERTIFICATES[template] || CERTIFICATES.merit;
+  const W = 841.89; const H = 595.28; const logo = path.join(ASSETS, 'logo.png');
+  // One centred line that shrinks to fit. Playfair has no Hindi letters, so such text uses Poppins.
+  const line = (text, y, { font, size, color, x = 90, width = W - 180, ...rest }) => {
+    doc.font(/[^\u0000-\u024F\u2000-\u206F]/.test(text) ? 'bold' : font);
+    let s = size;
+    while (s > 8 && doc.fontSize(s).widthOfString(text, rest) > width - 4) s -= 1;
+    doc.fontSize(s).fillColor(color).text(text, x, y + (size - s) * 0.6, { width, align: 'center', height: s * 2, ellipsis: true, ...rest });
+  };
+
+  const edge = doc.linearGradient(0, 0, W, H);
+  edge.stop(0, accent).stop(0.5, accent2).stop(1, BLACK);
+  doc.roundedRect(25, 25, W - 50, H - 50, 11).fill(edge);
+  doc.roundedRect(34, 34, W - 68, H - 68, 7).fill('#fffdfa');
+  doc.roundedRect(43, 43, W - 86, H - 86, 4).lineWidth(0.8).dash(3, { space: 3 }).strokeOpacity(0.5).stroke(accent).undash().strokeOpacity(1);
+  [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([dx, dy]) => {
+    const x = dx > 0 ? 17 : W - 17; const y = dy > 0 ? 17 : H - 17;
+    doc.moveTo(x + dx * 51, y).lineTo(x, y).lineTo(x, y + dy * 51).lineWidth(3.4).stroke(BLACK);
+  });
+  doc.save().roundedRect(34, 34, W - 68, H - 68, 7).clip().rotate(35, { origin: [W - 92, 92] });
+  doc.rect(W - 242, 81, 300, 22).fill(BLACK);
+  doc.fillColor('#fff').font('bold').fontSize(9).text(ribbon, W - 242, 85.5, { width: 300, align: 'center', characterSpacing: 2.5, lineBreak: false });
+  doc.restore();
+  if (rank) {
+    doc.circle(110, 110, 37).lineWidth(2).fillAndStroke('#fff', accent);
+    doc.circle(110, 110, 33).fill(accent);
+    line(`#${rank}`, 97, { font: 'bold', size: 18, color: '#fff', x: 80, width: 60 });
+  }
+
+  doc.image(logo, W / 2 - 29, 56, { width: 58 });
+  line('OASIS JEE CLASSES', 121, { font: 'bold', size: 10, color: accent, characterSpacing: 3.5 });
+  line(title, 141, { font: 'serif', size: 34, color: BLACK });
+  line('THIS CERTIFICATE IS PROUDLY PRESENTED TO', 202, { font: 'regular', size: 11, color: GREY, characterSpacing: 1 });
+  line(name, 224, { font: 'script', size: 38, color: accent });
+  const rule = doc.linearGradient(W / 2 - 170, 0, W / 2 + 170, 0);
+  rule.stop(0, accent, 0).stop(0.5, accent, 1).stop(1, accent, 0);
+  doc.rect(W / 2 - 170, 286, 340, 1.7).fill(rule);
+  if (description) {
+    let s = 13;
+    doc.font('regular');
+    while (s > 9 && doc.fontSize(s).heightOfString(description, { width: 560, align: 'center' }) > 66) s -= 0.5;
+    doc.fillColor('#374151').text(description, W / 2 - 280, 300, { width: 560, height: 70, align: 'center', ellipsis: true });
+  }
+  if (detail) {
+    doc.font('bold').fontSize(11);
+    const wide = Math.min(560, doc.widthOfString(detail) + 38);
+    doc.roundedRect(W / 2 - wide / 2, 378, wide, 26, 13).fillOpacity(0.1).fill(accent).fillOpacity(1);
+    line(detail, 383, { font: 'bold', size: 11, color: BLACK, x: W / 2 - wide / 2, width: wide - 4 });
+  }
+
+  const sign = (x, value, label, font, size) => {
+    if (value) line(value, 474 - size, { font, size, color: BLACK, x, width: 198 });
+    doc.moveTo(x, 497).lineTo(x + 198, 497).lineWidth(1.1).stroke('#9ca3af');
+    line(label, 502, { font: 'bold', size: 9, color: GREY, x, width: 198, characterSpacing: 1.5 });
+  };
+  sign(96, date ? dateText(`${date}T00:00:00+05:30`) : '', 'DATE', 'bold', 13);
+  sign(W - 294, signatory, (designation || 'Director').toUpperCase(), 'script', 17);
+  doc.circle(W / 2, 474, 43).lineWidth(1).fillAndStroke('#fff', accent);
+  doc.circle(W / 2, 474, 40).lineWidth(0.6).stroke(accent);
+  doc.image(logo, W / 2 - 18, 444, { width: 36 });
+  line('OASIS JEE CLASSES', 484, { font: 'bold', size: 5.5, color: accent, x: W / 2 - 40, width: 80 });
+  doc.font('regular').fontSize(8).fillColor(accent).text(portalUrl('/'), 200, 532, { width: W - 400, align: 'center', lineBreak: false, link: portalUrl('/') });
+}, { size: 'A4', layout: 'landscape', margin: 0 });
+
+module.exports = { certificatePdf, examResultPdf, overallResultPdf, admitCardPdf, invoicePdf, clock };

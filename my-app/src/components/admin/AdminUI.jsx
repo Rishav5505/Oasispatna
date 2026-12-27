@@ -239,9 +239,9 @@ const useEscape = (onClose) => {
   }, [onClose]);
 };
 
-export const Modal = ({ title, subtitle, icon: Icon, onClose, children, footer, maxWidth = 'max-w-xl', bodyClass = 'p-6 md:p-7', z = 'z-[200]', portal = false }) => {
+export const Modal = ({ title, subtitle, icon: Icon, onClose, children, footer, maxWidth = 'max-w-xl', bodyClass = 'p-6 md:p-7', z = 'z-[200]', portal = true }) => {
   useEscape(onClose);
-  // portal: render under <body> so a transformed/animated ancestor can't clip the fixed backdrop.
+  // portal: render under <body> so an animated ancestor can't clip it or put it behind the phone menu.
   const node = (
     <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm ${z} flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in`} onClick={(e) => { e.stopPropagation(); onClose?.(); }}>
       <div

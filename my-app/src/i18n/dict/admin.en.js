@@ -350,7 +350,7 @@ const admin = {
   'admin.exp.cat.other': 'Other',
 
   // ---- certificates ----
-  'admin.cert.subtitle': 'Print A4 certificates for real students and results',
+  'admin.cert.subtitle': 'Print or email A4 certificates for real students and results',
   'admin.cert.generate': 'Print {n} certificates',
   'admin.cert.template': 'Template',
   'admin.cert.tpl.merit': 'Merit',
@@ -370,7 +370,6 @@ const admin = {
   'admin.cert.exam': 'Exam',
   'admin.cert.chooseExam': 'Choose an exam',
   'admin.cert.topN': 'Top N',
-  'admin.cert.rank': 'Rank',
   'admin.cert.descTest': 'for outstanding performance in {name} at Oasis JEE Classes.',
   'admin.cert.descExam': 'for outstanding performance in the {name} examination at Oasis JEE Classes.',
   'admin.cert.title': 'Certificate title',
@@ -385,6 +384,16 @@ const admin = {
   'admin.cert.emptyRank': 'Choose a test or exam to rank students.',
   'admin.cert.noResults': 'No results recorded for this selection yet.',
   'admin.cert.printHint': 'Opens a print-ready window — use “Save as PDF” to share.',
+  'admin.cert.mail.send': 'Email {n} certificates',
+  'admin.cert.mail.sending': 'Sending…',
+  'admin.cert.mail.sent': 'Emailed',
+  'admin.cert.mail.hint': 'Each student and their parents get their own certificate as a PDF.',
+  'admin.cert.mail.askTitle': 'Email certificates?',
+  'admin.cert.mail.ask': '“{title}” will be emailed to the chosen students and their parents. Students: {n}',
+  'admin.cert.mail.yes': 'Send emails',
+  'admin.cert.mail.done': 'Certificates are being emailed. Students: {n}',
+  'admin.cert.mail.failed': 'Could not email the certificates',
+  'admin.cert.mail.noEmail': 'Not sent, no email address saved: {names}',
 
   // ---- calendar / leaves / chat ----
   'admin.calendar.subtitle': 'Holidays, exams, events and PTMs for every class',

@@ -7,7 +7,7 @@ const mailJobSchema = new mongoose.Schema({
   html: String,
   senderName: String,
   // The PDF is made when the mail is sent (see utils/mailAttachments.js)
-  attach: { kind: { type: String, enum: ['result', 'overall', 'admit'] }, id: mongoose.Schema.Types.ObjectId, studentId: mongoose.Schema.Types.ObjectId },
+  attach: { kind: { type: String, enum: ['result', 'overall', 'admit', 'certificate'] }, id: mongoose.Schema.Types.ObjectId, studentId: mongoose.Schema.Types.ObjectId, data: Object },
   status: { type: String, enum: ['waiting', 'sending', 'sent', 'failed', 'expired'], default: 'waiting' },
   priority: { type: Number, default: 1 }, // 1 = personal or urgent, 2 = to many people
   attempts: { type: Number, default: 0 },
