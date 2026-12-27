@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
     FiHome, FiCalendar, FiVideo, FiPlayCircle, FiClipboard, FiHelpCircle, FiCpu, FiBell, FiSearch,
     FiLogOut, FiMenu, FiX, FiMoreHorizontal, FiSun, FiMoon, FiChevronsLeft, FiChevronsRight, FiCornerDownLeft,
-    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend, FiTrendingUp, FiCheckSquare,
+    FiZap, FiBookOpen, FiClock, FiList, FiAward, FiBookmark, FiEdit, FiGrid, FiSend, FiTrendingUp, FiCheckSquare, FiBarChart2,
 } from 'react-icons/fi';
 import { useI18n } from '../../i18n/useI18n';
 import LanguageToggle from '../common/LanguageToggle';
@@ -16,6 +16,7 @@ import oasisLogo from '../../assets/oasis_logo.png';
 const NAV_GROUPS = [
     { label: 'Home', key: 'student.group.home', items: [
         { id: 'overview', name: 'Dashboard', key: 'student.nav.dashboard', short: 'Home', shortKey: 'student.short.home', icon: FiHome },
+        { id: 'results', name: 'Results', key: 'student.nav.results', short: 'Results', shortKey: 'student.nav.results', icon: FiBarChart2 },
         { id: 'timetable', name: 'Timetable', key: 'student.nav.timetable', short: 'Timetable', shortKey: 'student.nav.timetable', icon: FiCalendar },
         { id: 'calendar', name: 'Calendar', key: 'nav.calendar', short: 'Calendar', shortKey: 'nav.calendar', icon: FiGrid },
     ] },

@@ -13,6 +13,7 @@ import { notify, toast } from '../utils/notify';
 import Timetable, { TodayClasses } from '../components/student/Timetable';
 import PerformanceAnalysis from '../components/student/PerformanceAnalysis';
 import StreakBadge from '../components/student/StreakBadge';
+import { PageHeader } from '../components/student/StudentUI';
 import NoticesList from '../components/student/NoticesList';
 import StudentShell from '../components/student/StudentShell';
 import { ProgressRing, BannerChip, CountdownTiles, TipOfTheDay, AchievementBadges, CardHeader, TabPanel } from '../components/student/Widgets';
@@ -612,6 +613,27 @@ const StudentDashboard = () => {
 
   const studentId = student._id || user.id;
 
+  const reportClass = { className: student.classId?.name, section: student.batchId?.name };
+  const academicReports = (
+    <AcademicReports
+      cumulativeSummary={cumulativeSummary}
+      marks={marks}
+      onViewSummary={() => setViewingReportCard({
+        ...cumulativeSummary,
+        ...reportClass,
+        exam: { name: 'Overall Academic Performance', type: 'Consolidated' }
+      })}
+      onViewExam={(summary, pct) => setViewingReportCard({
+        ...summary,
+        ...reportClass,
+        name: user.name,
+        rollNo: student.rollNo || user.id.slice(-6).toUpperCase(),
+        fatherName: student.fatherName,
+        percentage: pct.toFixed(1)
+      })}
+    />
+  );
+
   const overview = (
     <div className="space-y-6">
       {/* Greeting banner */}
@@ -740,6 +762,7 @@ const StudentDashboard = () => {
           <CardHeader icon={FiBookmark} title={t('student.overview.quickTitle')} subtitle={t('student.overview.quickSub')} />
           <div className="space-y-2">
             {[
+              { id: 'results', label: t('student.nav.results') },
               { id: 'syllabus', label: t('student.nav.syllabus') },
               { id: 'bookmarks', label: t('student.nav.bookmarks') },
               { id: 'leaderboard', label: t('student.nav.leaderboard') },
@@ -840,21 +863,7 @@ const StudentDashboard = () => {
             present={filteredPresent}
             percentage={filteredPercentage}
           />
-          <AcademicReports
-            cumulativeSummary={cumulativeSummary}
-            marks={marks}
-            onViewSummary={() => setViewingReportCard({
-              ...cumulativeSummary,
-              exam: { name: 'Overall Academic Performance', type: 'Consolidated' }
-            })}
-            onViewExam={(summary, pct) => setViewingReportCard({
-              ...summary,
-              name: user.name,
-              rollNo: student.rollNo || user.id.slice(-6).toUpperCase(),
-              fatherName: student.fatherName,
-              percentage: pct.toFixed(1)
-            })}
-          />
+          {academicReports}
         </div>
         <div className="space-y-6">
           <FeesCard fees={fees} onReceipt={handleDownloadReceipt} />
@@ -867,6 +876,14 @@ const StudentDashboard = () => {
 
   const tabContent = {
     overview,
+    results: (
+      <div className="space-y-6">
+        <PageHeader icon={FiBarChart2} title={t('student.nav.results')} subtitle={t('student.results.subtitle')} />
+        {academicReports}
+        {marks.length > 0 && <MarksChart marks={marks} />}
+        <PerformanceAnalysis studentId={student._id} />
+      </div>
+    ),
     timetable: (
       <Timetable
         schedule={schedule}

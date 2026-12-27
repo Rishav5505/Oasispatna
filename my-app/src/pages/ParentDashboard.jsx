@@ -704,6 +704,8 @@ const ParentDashboard = () => {
         name: currentChild?.name,
         rollNo: currentChild?.rollNo || 'N/A',
         fatherName: user.name,
+        className: currentChild?.classId?.name,
+        section: currentChild?.batchId?.name,
         percentage: ((summary.totalObtained / summary.totalMax) * 100).toFixed(1)
     });
 
@@ -1247,7 +1249,9 @@ const ParentDashboard = () => {
                                                         ...cumulativeSummary,
                                                         exam: { name: 'Final Cumulative Result', type: 'Consolidated' },
                                                         name: currentChild?.name,
-                                                        fatherName: user.name
+                                                        fatherName: user.name,
+                                                        className: currentChild?.classId?.name,
+                                                        section: currentChild?.batchId?.name
                                                     })}
                                                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-ink-900 font-bold text-sm shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition-all"
                                                 >

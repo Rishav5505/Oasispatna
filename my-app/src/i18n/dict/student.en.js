@@ -4,6 +4,7 @@ const student = {
   'student.nav.overview': 'Overview',
   'student.nav.attendance': 'Attendance',
   'student.nav.results': 'Results',
+  'student.results.subtitle': 'Your exam marks, report cards and online test scores',
   'student.nav.tests': 'Online tests',
   'student.nav.practice': 'Daily practice',
   'student.nav.homework': 'Homework',

@@ -187,11 +187,11 @@ export const ReportCardModal = ({ card, onClose, fallbackAttendance }) => {
                                     <div className="flex justify-end gap-10">
                                         <div>
                                             <label className="text-[10px] font-bold text-brand-500 uppercase tracking-widest block mb-1">Class</label>
-                                            <p className="text-lg font-bold text-ink-900">Standard IX</p>
+                                            <p className="text-lg font-bold text-ink-900">{card.className || 'N/A'}</p>
                                         </div>
                                         <div>
                                             <label className="text-[10px] font-bold text-brand-500 uppercase tracking-widest block mb-1">Section</label>
-                                            <p className="text-lg font-bold text-ink-900">Oasis-A1</p>
+                                            <p className="text-lg font-bold text-ink-900">{card.section || 'N/A'}</p>
                                         </div>
                                     </div>
                                 </div>

@@ -3,6 +3,7 @@ const student = {
   'student.nav.overview': 'सारांश',
   'student.nav.attendance': 'हाज़िरी',
   'student.nav.results': 'रिज़ल्ट',
+  'student.results.subtitle': 'आपके परीक्षा के अंक, रिपोर्ट कार्ड और ऑनलाइन टेस्ट के स्कोर',
   'student.nav.tests': 'ऑनलाइन टेस्ट',
   'student.nav.practice': 'रोज़ का अभ्यास',
   'student.nav.homework': 'होमवर्क',

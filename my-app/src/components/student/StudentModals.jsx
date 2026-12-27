@@ -200,11 +200,11 @@ export const ReportCardModal = ({ report, onClose, attendancePct }) => {
                                     <div className="flex justify-end gap-8">
                                         <div>
                                             <p className="text-[10px] font-black text-brand-500 uppercase tracking-widest mb-1">Class</p>
-                                            <p className="text-lg font-bold text-brand-600">Standard IX</p>
+                                            <p className="text-lg font-bold text-brand-600">{report.className || 'N/A'}</p>
                                         </div>
                                         <div>
                                             <p className="text-[10px] font-black text-brand-500 uppercase tracking-widest mb-1">Section</p>
-                                            <p className="text-lg font-bold text-brand-600">Oasis-A1</p>
+                                            <p className="text-lg font-bold text-brand-600">{report.section || 'N/A'}</p>
                                         </div>
                                     </div>
                                 </div>

@@ -2080,11 +2080,11 @@ const AdminDashboard = () => {
                       <div className="flex justify-end gap-10">
                         <div>
                           <label className="text-[10px] font-extrabold text-brand-500 uppercase tracking-widest block mb-1">Class</label>
-                          <p className="text-lg font-bold text-brand-600">Standard IX</p>
+                          <p className="text-lg font-bold text-brand-600">{availableClasses.find(c => c._id === (examSummary?.classId || selectedResultClass))?.name || 'N/A'}</p>
                         </div>
                         <div>
                           <label className="text-[10px] font-extrabold text-brand-500 uppercase tracking-widest block mb-1">Section</label>
-                          <p className="text-lg font-bold text-brand-600">Oasis-A1</p>
+                          <p className="text-lg font-bold text-brand-600">{allStudents.find(st => st._id === viewingReportCard.studentId)?.batchId?.name || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
